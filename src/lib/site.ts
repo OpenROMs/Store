@@ -1,3 +1,9 @@
+import {
+  OPENROM_RELEASES_URL,
+  OPENROM_REPO_URL,
+  OPENROM_STORE_DOWNLOAD_BASE,
+} from './releases.ts';
+
 /** Shared storefront constants and presentation helpers. */
 
 export const SITE = {
@@ -12,29 +18,30 @@ export const SITE = {
 } as const;
 
 /**
- * The main OpenROM desktop application. Download URLs use stable asset names
- * attached to every release, so `releases/latest/download/<asset>` resolves
- * without querying the GitHub API.
+ * The main OpenROM desktop application. Download links point at the Store's
+ * `/dl/<target>` redirects, which resolve the latest versioned release asset
+ * through the GitHub API.
  */
-const OPENROM_RELEASES = 'https://github.com/M5Devs/OpenROM/releases/latest';
+const OPENROM_DL = OPENROM_STORE_DOWNLOAD_BASE;
 
 export const OPENROM = {
-  repo: 'https://github.com/M5Devs/OpenROM',
-  releases: OPENROM_RELEASES,
+  repo: OPENROM_REPO_URL,
+  releases: OPENROM_RELEASES_URL,
   downloads: {
-    flatpak: `${OPENROM_RELEASES}/download/OpenROM.flatpak`,
-    windowsPortable: `${OPENROM_RELEASES}/download/OpenROM_Windows_Portable.zip`,
-    windowsSetup: `${OPENROM_RELEASES}/download/OpenROM_Windows_Setup.exe`,
-    linuxAppImage: `${OPENROM_RELEASES}/download/OpenROM_Linux_x86_64.AppImage`,
-    macosArm64: `${OPENROM_RELEASES}/download/OpenROM_macOS_arm64.dmg`,
-    macosX64: `${OPENROM_RELEASES}/download/OpenROM_macOS_x86_64.dmg`,
+    flatpak: `${OPENROM_DL}/flatpak`,
+    windowsPortable: `${OPENROM_DL}/windows-portable`,
+    windowsSetup: `${OPENROM_DL}/windows-setup`,
+    linuxAppImage: `${OPENROM_DL}/linux-appimage`,
+    linuxAppImageArm64: `${OPENROM_DL}/linux-appimage-arm64`,
+    macosArm64: `${OPENROM_DL}/macos-arm64`,
+    macosX64: `${OPENROM_DL}/macos-x86_64`,
   },
   brew: {
     tap: 'brew tap OpenROMs/tap',
     install: 'brew install --cask openrom',
     command: 'brew tap OpenROMs/tap && brew install --cask openrom',
   },
-  flatpakInstall: `curl -L -o OpenROM.flatpak ${OPENROM_RELEASES}/download/OpenROM.flatpak && flatpak install --user OpenROM.flatpak`,
+  flatpakInstall: `curl -L -o OpenROM.flatpak ${OPENROM_DL}/flatpak && flatpak install --user OpenROM.flatpak`,
 } as const;
 
 /** Shown when the catalog is genuinely empty — never replaced with fake rows. */
