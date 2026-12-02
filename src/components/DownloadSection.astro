@@ -1,0 +1,159 @@
+---
+import { OPENROM } from '../lib/site';
+import Icon from './Icon.astro';
+
+const cards = [
+  {
+    label: 'Windows',
+    detail: 'Portable ZIP',
+    href: OPENROM.downloads.windowsPortable,
+    icon: 'monitor',
+  },
+  {
+    label: 'Windows',
+    detail: 'Installer (Setup.exe)',
+    href: OPENROM.downloads.windowsSetup,
+    icon: 'download',
+  },
+  {
+    label: 'Linux',
+    detail: 'AppImage (x86_64)',
+    href: OPENROM.downloads.linuxAppImage,
+    icon: 'terminal',
+  },
+  {
+    label: 'macOS',
+    detail: 'DMG · Apple Silicon',
+    href: OPENROM.downloads.macosArm64,
+    icon: 'apple',
+  },
+  {
+    label: 'macOS',
+    detail: 'DMG · Intel',
+    href: OPENROM.downloads.macosX64,
+    icon: 'apple',
+  },
+] as const;
+---
+
+<section id="download" class="mx-auto max-w-7xl px-4 pb-14 sm:px-6 lg:px-8">
+  <div class="relative overflow-hidden rounded-2xl border border-zinc-800 bg-zinc-900/40">
+    <div
+      class="pointer-events-none absolute -right-24 -top-24 h-64 w-64 rounded-full bg-cyan-500/10 blur-3xl"
+      aria-hidden="true"
+    >
+    </div>
+
+    <div class="relative grid gap-8 p-6 sm:p-8 lg:grid-cols-[1.05fr_1fr]">
+      <div>
+        <p
+          class="inline-flex items-center gap-2 rounded-full border border-zinc-800 bg-zinc-950/60 px-3 py-1 text-xs text-zinc-400"
+        >
+          <span class="h-1.5 w-1.5 rounded-full bg-cyan-400"></span>
+          OpenROM desktop app
+        </p>
+
+        <h2 class="mt-4 text-2xl font-bold tracking-tight text-white sm:text-3xl">
+          Install / Download OpenROM
+        </h2>
+        <p class="mt-3 max-w-xl text-sm leading-relaxed text-zinc-400">
+          This marketplace hosts extensions. The main app — the Universal Retro Gaming Toolkit —
+          lives in <a
+            class="text-cyan-300 underline-offset-2 hover:text-cyan-200 hover:underline"
+            href={OPENROM.repo}>M5Devs/OpenROM</a
+          >.
+        </p>
+
+        <div class="mt-6 flex flex-wrap items-center gap-3">
+          <a
+            href={OPENROM.downloads.flatpak}
+            class="inline-flex h-11 items-center gap-2 rounded-lg bg-gradient-to-r from-cyan-500 to-purple-500 px-5 text-sm font-semibold text-zinc-950 transition hover:from-cyan-400 hover:to-purple-400"
+          >
+            <Icon name="download" class="h-4 w-4" />
+            Download Linux Flatpak
+          </a>
+          <a
+            href={OPENROM.releases}
+            class="inline-flex h-11 items-center gap-2 rounded-lg border border-zinc-800 px-5 text-sm font-medium text-zinc-200 transition hover:border-zinc-700 hover:text-white"
+          >
+            All releases
+            <Icon name="external-link" class="h-4 w-4" />
+          </a>
+        </div>
+
+        <div class="mt-6">
+          <p class="text-xs font-medium uppercase tracking-wide text-zinc-500">
+            Install from a terminal
+          </p>
+          <div
+            class="mt-2 flex items-center gap-2 rounded-lg border border-zinc-800 bg-zinc-950/70 p-2"
+          >
+            <code
+              class="min-w-0 flex-1 overflow-x-auto whitespace-nowrap px-2 py-1 font-mono text-xs text-cyan-200"
+            >{OPENROM.flatpakInstall}</code>
+            <button
+              type="button"
+              data-copy-cli={OPENROM.flatpakInstall}
+              aria-label="Copy the Flatpak install command"
+              class="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-md border border-zinc-700 px-2.5 text-xs font-medium text-zinc-300 transition hover:border-cyan-500/50 hover:text-cyan-200"
+            >
+              <Icon name="copy" class="h-3.5 w-3.5" />
+              Copy
+            </button>
+          </div>
+          <p class="mt-2 text-xs leading-relaxed text-zinc-500">
+            The bundle embeds Flathub as its runtime repo, so the matching runtime installs
+            automatically.
+          </p>
+        </div>
+      </div>
+
+      <div class="grid content-start gap-2 sm:grid-cols-2">
+        {
+          cards.map((card) => (
+            <a
+              href={card.href}
+              class="group flex items-start gap-3 rounded-xl border border-zinc-800 bg-zinc-950/50 p-3 transition hover:border-cyan-500/40 hover:bg-zinc-900/60"
+            >
+              <span class="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-zinc-900 text-zinc-400 transition group-hover:text-cyan-300">
+                <Icon name={card.icon} class="h-5 w-5" />
+              </span>
+              <span class="min-w-0 flex-1">
+                <span class="block text-sm font-medium text-zinc-100">{card.label}</span>
+                <span class="block text-xs text-zinc-500">{card.detail}</span>
+              </span>
+              <Icon
+                name="external-link"
+                class="mt-0.5 h-4 w-4 shrink-0 text-zinc-600 transition group-hover:text-cyan-300"
+              />
+            </a>
+          ))
+        }
+
+        <div
+          class="group flex items-start gap-3 rounded-xl border border-zinc-800 bg-zinc-950/50 p-3 sm:col-span-2"
+        >
+          <span class="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-zinc-900 text-zinc-400">
+            <Icon name="package" class="h-5 w-5" />
+          </span>
+          <div class="min-w-0 flex-1">
+            <p class="text-sm font-medium text-zinc-100">Homebrew</p>
+            <code
+              class="mt-1 block overflow-x-auto whitespace-nowrap font-mono text-xs text-cyan-200"
+            >{OPENROM.brew.tap}</code>
+            <p class="mt-1 text-xs text-zinc-500">then {OPENROM.brew.install}</p>
+          </div>
+          <button
+            type="button"
+            data-copy-cli={OPENROM.brew.command}
+            aria-label="Copy the Homebrew install commands"
+            class="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-md border border-zinc-700 px-2.5 text-xs font-medium text-zinc-300 transition hover:border-cyan-500/50 hover:text-cyan-200"
+          >
+            <Icon name="copy" class="h-3.5 w-3.5" />
+            Copy
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

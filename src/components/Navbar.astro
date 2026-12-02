@@ -78,6 +78,13 @@ const searchValue = Astro.url.searchParams.get('q') ?? '';
 
     <nav class="flex shrink-0 items-center gap-2">
       <a
+        href="/#download"
+        class="hidden h-10 items-center gap-2 rounded-lg border border-zinc-800 px-3 text-sm text-zinc-300 transition hover:border-zinc-700 hover:text-white sm:inline-flex"
+      >
+        <Icon name="download" class="h-4 w-4" />
+        Download
+      </a>
+      <a
         href={SITE.github}
         class="hidden h-10 items-center gap-2 rounded-lg border border-zinc-800 px-3 text-sm text-zinc-300 transition hover:border-zinc-700 hover:text-white sm:inline-flex"
       >

@@ -11,6 +11,32 @@ export const SITE = {
   publish: '/publish',
 } as const;
 
+/**
+ * The main OpenROM desktop application. Download URLs use stable asset names
+ * attached to every release, so `releases/latest/download/<asset>` resolves
+ * without querying the GitHub API.
+ */
+const OPENROM_RELEASES = 'https://github.com/M5Devs/OpenROM/releases/latest';
+
+export const OPENROM = {
+  repo: 'https://github.com/M5Devs/OpenROM',
+  releases: OPENROM_RELEASES,
+  downloads: {
+    flatpak: `${OPENROM_RELEASES}/download/OpenROM.flatpak`,
+    windowsPortable: `${OPENROM_RELEASES}/download/OpenROM_Windows_Portable.zip`,
+    windowsSetup: `${OPENROM_RELEASES}/download/OpenROM_Windows_Setup.exe`,
+    linuxAppImage: `${OPENROM_RELEASES}/download/OpenROM_Linux_x86_64.AppImage`,
+    macosArm64: `${OPENROM_RELEASES}/download/OpenROM_macOS_arm64.dmg`,
+    macosX64: `${OPENROM_RELEASES}/download/OpenROM_macOS_x86_64.dmg`,
+  },
+  brew: {
+    tap: 'brew tap OpenROMs/tap',
+    install: 'brew install --cask openrom',
+    command: 'brew tap OpenROMs/tap && brew install --cask openrom',
+  },
+  flatpakInstall: `flatpak install --user ${OPENROM_RELEASES}/download/OpenROM.flatpak`,
+} as const;
+
 /** Shown when the catalog is genuinely empty — never replaced with fake rows. */
 export const EMPTY_STATE = {
   title: 'No community extensions published yet',
