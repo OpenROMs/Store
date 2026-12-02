@@ -5,7 +5,7 @@ export const SITE = {
   tagline: 'Extensions for the OpenROM preservation toolchain',
   description:
     'Community-built extensions for OpenROM — conversion, verification, and patching tools for retro-gaming preservation.',
-  github: 'https://github.com/M5Devs/OpenROM-Plugins-Store',
+  github: 'https://github.com/OpenROMs/Store',
   discord: 'https://discord.gg/FYEjpcFYXc',
   /** In-store creator guide. Replaced the old external CONTRIBUTING.md link. */
   publish: '/publish',
