@@ -34,7 +34,7 @@ export const OPENROM = {
     install: 'brew install --cask openrom',
     command: 'brew tap OpenROMs/tap && brew install --cask openrom',
   },
-  flatpakInstall: `flatpak install --user ${OPENROM_RELEASES}/download/OpenROM.flatpak`,
+  flatpakInstall: `curl -L -o OpenROM.flatpak ${OPENROM_RELEASES}/download/OpenROM.flatpak && flatpak install --user OpenROM.flatpak`,
 } as const;
 
 /** Shown when the catalog is genuinely empty — never replaced with fake rows. */

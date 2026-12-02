@@ -22,7 +22,10 @@ test('OpenROM downloads use stable latest-release asset names', () => {
 });
 
 test('install commands are copy-ready', () => {
-  assert.equal(OPENROM.flatpakInstall, `flatpak install --user ${LATEST}OpenROM.flatpak`);
+  assert.equal(
+    OPENROM.flatpakInstall,
+    `curl -L -o OpenROM.flatpak ${LATEST}OpenROM.flatpak && flatpak install --user OpenROM.flatpak`,
+  );
   assert.equal(OPENROM.brew.tap, 'brew tap OpenROMs/tap');
   assert.equal(OPENROM.brew.install, 'brew install --cask openrom');
   assert.equal(OPENROM.brew.command, 'brew tap OpenROMs/tap && brew install --cask openrom');
