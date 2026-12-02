@@ -74,7 +74,7 @@ nkit convert --in game.iso --out game.wua
 Verify every conversion against the community DAT before writing your archive.',
     '["WUD -> WUA"]',
     '["Windows","Linux","macOS"]',
-    'https://github.com/M5Devs/OpenROM-Plugins-Store/releases/download/v3.1.0/nintendo-nkit.orplug',
+    'https://github.com/OpenROMs/Store/releases/download/v3.1.0/nintendo-nkit.orplug',
     '',
     'gamepad',
     0
@@ -104,7 +104,7 @@ ssp -i disc.bin -o disc.patched.bin
 ```',
     '["ISO -> SSP"]',
     '["Windows","Linux","macOS"]',
-    'https://github.com/M5Devs/OpenROM-Plugins-Store/releases/download/v1.0.0/saturn-ssp.orplug',
+    'https://github.com/OpenROMs/Store/releases/download/v1.0.0/saturn-ssp.orplug',
     '',
     'disc',
     0
@@ -134,7 +134,7 @@ zar_tool compress --input game.xiso --output game.zar
 ```',
     '["XISO -> ZAR"]',
     '["Windows","Linux","macOS"]',
-    'https://github.com/M5Devs/OpenROM-Plugins-Store/releases/download/v1.0.0/xbox360-tools.orplug',
+    'https://github.com/OpenROMs/Store/releases/download/v1.0.0/xbox360-tools.orplug',
     '',
     'archive',
     0
