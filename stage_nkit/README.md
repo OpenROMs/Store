@@ -10,7 +10,7 @@ Nanook's official standalone CLI executables, unmodified.
 
 - **Upstream:** https://github.com/Nanook/NKit
 - **Original author:** Nanook
-- **Version:** 3.2.1
+- **Version:** 3.2.2
 - **License:** MIT (see `LICENSE`)
 
 ## What it does
@@ -53,31 +53,35 @@ nkit convert --input game.iso --output game.wua
 
 `--output` names a **directory**; NKit derives the output filename from the
 input. Run `nkit --help` for the full task list, which also covers `expand`,
-`extract`, `fix`, `fixextract`, `scan`, `verify`, `dedupe`, and `ogmr`.
+`extract`, `fix`, `fixextract`, `scan`, `verify`, `dedupe`, `ogmr`, and `wipe`.
 
-## What changed in 3.2.1
+## What changed in 3.2.2
 
-- **Added** — NKDS fast compact (index-only), sequential shard compaction with
-  progress tracking, large-block-index compaction fix, UI pending-CRC display.
-- **Fixed** — 7z archive read corruption, GameCube/Wii NKDS verify zero-fill
-  gaps, multi-part dat name parsing, and Linux/macOS config in system mode.
-- **Changed** — Wii U default conversion format is now `wux/wua`; dependencies
-  updated (Avalonia 12.1.5, GrindCore 0.10.0).
+3.2.2 is a bug-fix release focused on data integrity and pipeline stability:
+
+- **Fixed** — GameCube NKit ISO read corruption when the relocated-DOL path met a
+  junk-encoded FST file at the same compact-source position.
+- **Fixed** — pipeline stalls and hangs on slow or network-backed storage, and
+  during GameCube compaction.
+- **Fixed** — CHD damaged-hunk crashes and RVZ conversion thread leaks (~17
+  threads per image in batch runs).
+- **Fixed** — Linux system-install config persistence and save handling.
 
 ## Notes on this build
 
 - The bundled executables are the upstream CLI release binaries, taken as-is from
-  the `v3.2.1` release assets. Their SHA-256 digests are recorded in
+  the `v3.2.2` release assets. Their SHA-256 digests are recorded in
   `plugin.json` and verified on install.
-- The upstream CLI is a self-contained .NET application. On Linux it needs
-  `libicu` present (or `DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=1`); Windows and
-  macOS need no extra runtime.
+- Upstream 3.2.2 ships self-contained AOT-compiled native executables; no .NET
+  runtime is required. On Linux NKit still needs `libicu` present (or
+  `DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=1`); Windows and macOS need no extra
+  runtime.
 - Only the `nkit` CLI is bundled. The upstream archive also ships a `nkds`
   DataStore CLI and a per-platform `nkit.yaml`/`defaults/` seed; neither is
   included. NKit runs in *system* mode without a local config and creates its own
   configuration on first run, which is why it is not duplicated per platform.
-- Upstream 3.2.1 fixed Linux/macOS config handling in system mode, so the
-  no-local-config path is the supported one for this bundle.
+- Upstream 3.2.2 fixed Linux system-install config and persistence, so the
+  no-local-config path remains supported.
 
 ## Credits
 
