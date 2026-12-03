@@ -23,6 +23,7 @@ test('OpenROM downloads use the Store dynamic redirects', () => {
 });
 
 test('install commands are copy-ready', () => {
+  assert.equal(SITE.download, '/download');
   assert.equal(
     OPENROM.flatpakInstall,
     `curl -L -o OpenROM.flatpak ${DL}flatpak && flatpak install --user OpenROM.flatpak`,

@@ -2,7 +2,7 @@
 import { OPENROM } from '../lib/site';
 import Icon from './Icon.astro';
 
-const cards = [
+const platformCards = [
   {
     label: 'Windows',
     detail: 'Portable ZIP',
@@ -17,13 +17,13 @@ const cards = [
   },
   {
     label: 'Linux',
-    detail: 'AppImage (x86_64)',
+    detail: 'AppImage · x86_64',
     href: OPENROM.downloads.linuxAppImage,
     icon: 'terminal',
   },
   {
     label: 'Linux',
-    detail: 'AppImage (arm64)',
+    detail: 'AppImage · arm64',
     href: OPENROM.downloads.linuxAppImageArm64,
     icon: 'terminal',
   },
@@ -40,126 +40,231 @@ const cards = [
     icon: 'apple',
   },
 ] as const;
+
+const steps = [
+  {
+    title: 'Download the bundle',
+    body: 'Use the button above to save the latest OpenROM .flatpak file.',
+  },
+  {
+    title: 'Open it from your downloads',
+    body: 'Click Open in your browser download bar — no terminal needed.',
+  },
+  {
+    title: 'Confirm in your software center',
+    body: 'GNOME Software or KDE Discover opens and installs the bundle.',
+  },
+] as const;
 ---
 
-<section id="download" class="mx-auto max-w-7xl px-4 pb-14 sm:px-6 lg:px-8">
-  <div class="relative overflow-hidden rounded-2xl border border-zinc-800 bg-zinc-900/40">
-    <div
-      class="pointer-events-none absolute -right-24 -top-24 h-64 w-64 rounded-full bg-cyan-500/10 blur-3xl"
-      aria-hidden="true"
-    >
+<section class="relative overflow-hidden">
+  <div
+    class="pointer-events-none absolute inset-x-0 top-0 h-[34rem] bg-gradient-to-b from-cyan-500/10 via-purple-500/5 to-transparent"
+    aria-hidden="true"
+  >
+  </div>
+
+  <div class="relative mx-auto w-full max-w-7xl px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
+    <div class="max-w-3xl">
+      <p
+        class="inline-flex items-center gap-2 rounded-full border border-zinc-800 bg-zinc-900/50 px-3 py-1 text-xs text-zinc-400"
+      >
+        <span class="h-1.5 w-1.5 rounded-full bg-cyan-400"></span>
+        OpenROM desktop app
+      </p>
+      <h1 class="mt-4 text-balance text-4xl font-bold tracking-tight text-white sm:text-5xl">
+        Download OpenROM
+      </h1>
+      <p class="mt-4 max-w-3xl text-pretty text-base leading-relaxed text-zinc-400">
+        Choose the Linux Flatpak for a one-click software-center install, or grab a native build
+        for Windows or macOS. The main app lives in <a
+          class="text-cyan-300 underline-offset-2 hover:text-cyan-200 hover:underline"
+          href={OPENROM.repo}>M5Devs/OpenROM</a
+        >.
+      </p>
     </div>
 
-    <div class="relative grid gap-8 p-6 sm:p-8 lg:grid-cols-[1.05fr_1fr]">
-      <div>
-        <p
-          class="inline-flex items-center gap-2 rounded-full border border-zinc-800 bg-zinc-950/60 px-3 py-1 text-xs text-zinc-400"
-        >
-          <span class="h-1.5 w-1.5 rounded-full bg-cyan-400"></span>
-          OpenROM desktop app
-        </p>
-
-        <h2 class="mt-4 text-2xl font-bold tracking-tight text-white sm:text-3xl">
-          Install / Download OpenROM
-        </h2>
-        <p class="mt-3 max-w-xl text-sm leading-relaxed text-zinc-400">
-          This marketplace hosts extensions. The main app — the Universal Retro Gaming Toolkit —
-          lives in <a
-            class="text-cyan-300 underline-offset-2 hover:text-cyan-200 hover:underline"
-            href={OPENROM.repo}>M5Devs/OpenROM</a
-          >.
-        </p>
-
-        <div class="mt-6 flex flex-wrap items-center gap-3">
-          <a
-            href={OPENROM.downloads.flatpak}
-            class="inline-flex h-11 items-center gap-2 rounded-lg bg-gradient-to-r from-cyan-500 to-purple-500 px-5 text-sm font-semibold text-zinc-950 transition hover:from-cyan-400 hover:to-purple-400"
+    <div
+      class="mt-10 overflow-hidden rounded-3xl border border-cyan-500/20 bg-zinc-900/40 shadow-2xl shadow-cyan-950/10"
+    >
+      <div class="grid gap-8 p-6 sm:p-8 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] lg:p-10">
+        <div class="min-w-0">
+          <p
+            class="inline-flex items-center gap-2 rounded-full border border-cyan-500/30 bg-cyan-500/10 px-3 py-1 text-xs font-medium text-cyan-200"
           >
-            <Icon name="download" class="h-4 w-4" />
-            Download Linux Flatpak
-          </a>
-          <a
-            href={OPENROM.releases}
-            class="inline-flex h-11 items-center gap-2 rounded-lg border border-zinc-800 px-5 text-sm font-medium text-zinc-200 transition hover:border-zinc-700 hover:text-white"
-          >
-            All releases
-            <Icon name="external-link" class="h-4 w-4" />
-          </a>
-        </div>
-
-        <div class="mt-6">
-          <p class="text-xs font-medium uppercase tracking-wide text-zinc-500">
-            Install from a terminal
+            <Icon name="terminal" class="h-3.5 w-3.5" />
+            Linux · Flatpak
           </p>
-          <div
-            class="mt-2 flex items-center gap-2 rounded-lg border border-zinc-800 bg-zinc-950/70 p-2"
-          >
-            <code
-              class="min-w-0 flex-1 overflow-x-auto whitespace-nowrap px-2 py-1 font-mono text-xs text-cyan-200"
-            >{OPENROM.flatpakInstall}</code>
-            <button
-              type="button"
-              data-copy-cli={OPENROM.flatpakInstall}
-              aria-label="Copy the Flatpak install command"
-              class="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-md border border-zinc-700 px-2.5 text-xs font-medium text-zinc-300 transition hover:border-cyan-500/50 hover:text-cyan-200"
+          <h2 class="mt-4 text-balance text-2xl font-bold tracking-tight text-white sm:text-3xl">
+            Install OpenROM in your software center
+          </h2>
+          <p class="mt-3 max-w-2xl text-sm leading-relaxed text-zinc-400">
+            Download the Flatpak bundle, then click <strong class="font-semibold text-zinc-200"
+              >Open</strong
+            > in your browser download bar. GNOME Software or KDE Discover opens the installer with
+            the bundle already selected.
+          </p>
+
+          <div class="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+            <a
+              href={OPENROM.downloads.flatpak}
+              class="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-cyan-500 to-purple-500 px-5 py-3 text-center text-sm font-semibold leading-snug text-zinc-950 transition hover:from-cyan-400 hover:to-purple-400"
             >
-              <Icon name="copy" class="h-3.5 w-3.5" />
-              Copy
-            </button>
+              <Icon name="download" class="h-4 w-4 shrink-0" />
+              Download &amp; Install in Software Center
+            </a>
+            <a
+              href={OPENROM.releases}
+              class="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-zinc-800 px-5 py-3 text-sm font-medium text-zinc-200 transition hover:border-zinc-700 hover:text-white"
+            >
+              All releases
+              <Icon name="external-link" class="h-4 w-4" />
+            </a>
           </div>
-          <p class="mt-2 text-xs leading-relaxed text-zinc-500">
-            The bundle embeds Flathub as its runtime repo, so the matching runtime installs
-            automatically.
+
+          <p class="mt-4 text-xs leading-relaxed text-zinc-500">
+            The button downloads the latest <code class="font-mono text-zinc-400">.flatpak</code>
+            bundle directly from GitHub Releases.
           </p>
         </div>
+
+        <ol class="grid content-start gap-3">
+          {
+            steps.map((step, index) => (
+              <li class="flex gap-3 rounded-xl border border-zinc-800 bg-zinc-950/50 p-4">
+                <span class="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-cyan-500/10 text-xs font-semibold text-cyan-300">
+                  {index + 1}
+                </span>
+                <div class="min-w-0">
+                  <p class="text-sm font-medium text-zinc-100">{step.title}</p>
+                  <p class="mt-1 text-xs leading-relaxed text-zinc-500">{step.body}</p>
+                </div>
+              </li>
+            ))
+          }
+        </ol>
       </div>
 
-      <div class="grid content-start gap-2 sm:grid-cols-2">
+      <div class="border-t border-zinc-800/80 bg-zinc-950/30 p-6 sm:p-8 lg:px-10">
+        <p class="text-xs font-medium uppercase tracking-wide text-zinc-500">Terminal fallback</p>
+        <div
+          class="mt-3 flex flex-col gap-3 rounded-xl border border-zinc-800 bg-zinc-950/70 p-3 sm:flex-row sm:items-center"
+        >
+          <code
+            class="min-w-0 flex-1 overflow-x-auto whitespace-pre-wrap break-all px-2 py-1 font-mono text-xs text-cyan-200 sm:whitespace-nowrap"
+          >{OPENROM.flatpakInstall}</code>
+          <button
+            type="button"
+            data-copy-cli={OPENROM.flatpakInstall}
+            aria-label="Copy the Flatpak install command"
+            class="inline-flex h-9 shrink-0 items-center justify-center gap-1.5 self-start rounded-md border border-zinc-700 px-3 text-xs font-medium text-zinc-300 transition hover:border-cyan-500/50 hover:text-cyan-200 sm:self-auto"
+          >
+            <Icon name="copy" class="h-3.5 w-3.5" />
+            Copy
+          </button>
+        </div>
+        <p class="mt-2 text-xs leading-relaxed text-zinc-500">
+          The bundle embeds Flathub as its runtime repo, so the matching runtime installs
+          automatically.
+        </p>
+      </div>
+    </div>
+
+    <div class="mt-12">
+      <div class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div class="min-w-0">
+          <h2 class="text-2xl font-bold tracking-tight text-white">Other platforms</h2>
+          <p class="mt-2 text-sm leading-relaxed text-zinc-400">
+            Native builds for Windows and macOS, plus AppImage bundles for Linux.
+          </p>
+        </div>
+        <a
+          href={OPENROM.releases}
+          class="inline-flex shrink-0 items-center gap-2 text-sm font-medium text-cyan-300 transition hover:text-cyan-200"
+        >
+          Browse all releases
+          <Icon name="external-link" class="h-4 w-4" />
+        </a>
+      </div>
+
+      <div class="mt-6 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
         {
-          cards.map((card) => (
+          platformCards.map((card) => (
             <a
               href={card.href}
-              class="group flex items-start gap-3 rounded-xl border border-zinc-800 bg-zinc-950/50 p-3 transition hover:border-cyan-500/40 hover:bg-zinc-900/60"
+              class="group grid min-w-0 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-4 rounded-2xl border border-zinc-800 bg-zinc-900/30 p-4 transition hover:border-cyan-500/40 hover:bg-zinc-900/60 sm:p-5"
             >
-              <span class="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-zinc-900 text-zinc-400 transition group-hover:text-cyan-300">
+              <span class="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-zinc-900 text-zinc-400 transition group-hover:text-cyan-300">
                 <Icon name={card.icon} class="h-5 w-5" />
               </span>
-              <span class="min-w-0 flex-1">
-                <span class="block text-sm font-medium text-zinc-100">{card.label}</span>
-                <span class="block text-xs text-zinc-500">{card.detail}</span>
+              <span class="min-w-0">
+                <span class="block truncate text-sm font-semibold text-zinc-100">{card.label}</span>
+                <span class="mt-0.5 block truncate text-xs text-zinc-500" title={card.detail}>
+                  {card.detail}
+                </span>
               </span>
               <Icon
                 name="external-link"
-                class="mt-0.5 h-4 w-4 shrink-0 text-zinc-600 transition group-hover:text-cyan-300"
+                class="h-4 w-4 shrink-0 text-zinc-600 transition group-hover:text-cyan-300"
               />
             </a>
           ))
         }
 
         <div
-          class="group flex items-start gap-3 rounded-xl border border-zinc-800 bg-zinc-950/50 p-3 sm:col-span-2"
+          class="rounded-2xl border border-zinc-800 bg-zinc-900/30 p-4 sm:p-5 md:col-span-2 lg:col-span-3"
         >
-          <span class="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-zinc-900 text-zinc-400">
-            <Icon name="package" class="h-5 w-5" />
-          </span>
-          <div class="min-w-0 flex-1">
-            <p class="text-sm font-medium text-zinc-100">Homebrew</p>
-            <code
-              class="mt-1 block overflow-x-auto whitespace-nowrap font-mono text-xs text-cyan-200"
-            >{OPENROM.brew.tap}</code>
-            <p class="mt-1 text-xs text-zinc-500">then {OPENROM.brew.install}</p>
+          <div class="flex flex-col gap-4 sm:flex-row sm:items-center">
+            <span
+              class="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-zinc-900 text-zinc-400"
+            >
+              <Icon name="package" class="h-5 w-5" />
+            </span>
+            <div class="min-w-0 flex-1">
+              <div class="flex flex-wrap items-baseline gap-x-2 gap-y-1">
+                <p class="text-sm font-semibold text-zinc-100">Homebrew</p>
+                <p class="text-xs text-zinc-500">macOS · Apple Silicon and Intel</p>
+              </div>
+              <code
+                class="mt-2 block overflow-x-auto whitespace-nowrap rounded-lg border border-zinc-800 bg-zinc-950/70 px-3 py-2 font-mono text-xs text-cyan-200"
+              >{OPENROM.brew.tap}</code>
+              <p class="mt-2 text-xs text-zinc-500">
+                then <code class="font-mono text-cyan-200">{OPENROM.brew.install}</code>
+              </p>
+            </div>
+            <button
+              type="button"
+              data-copy-cli={OPENROM.brew.command}
+              aria-label="Copy the Homebrew install commands"
+              class="inline-flex h-9 shrink-0 items-center justify-center gap-1.5 self-start rounded-md border border-zinc-700 px-3 text-xs font-medium text-zinc-300 transition hover:border-cyan-500/50 hover:text-cyan-200 sm:self-auto"
+            >
+              <Icon name="copy" class="h-3.5 w-3.5" />
+              Copy
+            </button>
           </div>
-          <button
-            type="button"
-            data-copy-cli={OPENROM.brew.command}
-            aria-label="Copy the Homebrew install commands"
-            class="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-md border border-zinc-700 px-2.5 text-xs font-medium text-zinc-300 transition hover:border-cyan-500/50 hover:text-cyan-200"
-          >
-            <Icon name="copy" class="h-3.5 w-3.5" />
-            Copy
-          </button>
         </div>
       </div>
+    </div>
+
+    <div
+      class="mt-10 flex flex-col gap-4 rounded-2xl border border-zinc-800 bg-zinc-900/30 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6"
+    >
+      <div class="min-w-0">
+        <p class="text-sm font-medium text-zinc-200">
+          Looking for source code, issues, or release notes?
+        </p>
+        <p class="mt-1 text-xs leading-relaxed text-zinc-500">
+          The desktop application lives in the main OpenROM repository.
+        </p>
+      </div>
+      <a
+        href={OPENROM.repo}
+        class="inline-flex shrink-0 items-center justify-center gap-2 rounded-lg border border-zinc-800 px-4 py-2.5 text-sm font-medium text-zinc-200 transition hover:border-zinc-700 hover:text-white"
+      >
+        <Icon name="github" class="h-4 w-4" />
+        M5Devs/OpenROM
+        <Icon name="external-link" class="h-3.5 w-3.5" />
+      </a>
     </div>
   </div>
 </section>

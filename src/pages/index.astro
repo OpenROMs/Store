@@ -2,7 +2,6 @@
 import Layout from '../layouts/Layout.astro';
 import CategoryFilter from '../components/CategoryFilter.astro';
 import Card from '../components/Card.astro';
-import DownloadSection from '../components/DownloadSection.astro';
 import Icon from '../components/Icon.astro';
 import { getDB, listPlugins, searchPlugins, type Plugin } from '../lib/db';
 import { EMPTY_STATE, SITE, orderCategories } from '../lib/site';
@@ -71,7 +70,7 @@ const total = plugins.length;
               <Icon name="chevron-right" class="h-4 w-4" />
             </a>
             <a
-              href="#download"
+              href={SITE.download}
               class="inline-flex h-11 items-center gap-2 rounded-lg border border-cyan-500/40 bg-cyan-500/10 px-5 text-sm font-semibold text-cyan-200 transition hover:bg-cyan-500/20"
             >
               <Icon name="download" class="h-4 w-4" />
@@ -103,8 +102,6 @@ const total = plugins.length;
       </div>
     </section>
   </div>
-
-  <DownloadSection />
 
   <main id="catalog" class="mx-auto max-w-7xl px-4 pb-20 sm:px-6 lg:px-8">
     {
@@ -310,21 +307,6 @@ const total = plugins.length;
       chip.dataset.active = 'false';
     }
     applyFilters();
-  });
-
-  // --- Copy install command ---
-  document.addEventListener('click', async (event) => {
-    const trigger = (event.target as HTMLElement).closest<HTMLElement>('[data-copy-cli]');
-    if (!trigger) return;
-    const command = trigger.dataset.copyCli ?? '';
-    try {
-      await navigator.clipboard.writeText(command);
-      const original = trigger.innerHTML;
-      trigger.innerHTML = '<span class="text-cyan-400">copied</span>';
-      setTimeout(() => (trigger.innerHTML = original), 1200);
-    } catch {
-      /* clipboard unavailable */
-    }
   });
 
   // --- Initial query ---

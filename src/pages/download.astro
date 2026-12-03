@@ -1,0 +1,29 @@
+---
+import Layout from '../layouts/Layout.astro';
+import DownloadSection from '../components/DownloadSection.astro';
+
+export const prerender = false;
+---
+
+<Layout
+  title="Download OpenROM"
+  description="Download OpenROM for Linux (Flatpak), Windows, and macOS. Install the Flatpak bundle directly from your browser into GNOME Software or KDE Discover."
+>
+  <DownloadSection />
+</Layout>
+
+<script>
+  document.addEventListener('click', async (event) => {
+    const trigger = (event.target as HTMLElement).closest<HTMLElement>('[data-copy-cli]');
+    if (!trigger) return;
+    const command = trigger.dataset.copyCli ?? '';
+    try {
+      await navigator.clipboard.writeText(command);
+      const original = trigger.innerHTML;
+      trigger.innerHTML = '<span class="text-cyan-400">copied</span>';
+      setTimeout(() => (trigger.innerHTML = original), 1200);
+    } catch {
+      /* clipboard unavailable */
+    }
+  });
+</script>

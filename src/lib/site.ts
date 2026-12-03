@@ -15,6 +15,8 @@ export const SITE = {
   discord: 'https://discord.gg/FYEjpcFYXc',
   /** In-store creator guide. Replaced the old external CONTRIBUTING.md link. */
   publish: '/publish',
+  /** Dedicated desktop-app download page. */
+  download: '/download',
 } as const;
 
 /**
