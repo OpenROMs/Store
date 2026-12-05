@@ -17,8 +17,8 @@ export const SITE = {
   publish: '/publish',
   /** Dedicated desktop-app download page. */
   download: '/download',
-  /** Main project site, deployed from M5Devs/OpenROM/docs. */
-  website: 'https://openrom.sourceforge.io/',
+  /** Official project website, built from OpenROMs/openroms.github.io. */
+  website: 'https://openroms.github.io/',
   /** Documentation site, built from OpenROMs/docs. */
   docs: 'https://openroms.github.io/Docs/',
 } as const;
