@@ -44,6 +44,8 @@ export const OPENROM = {
     command: 'brew tap OpenROMs/tap && brew install --cask openrom',
   },
   flatpakInstall: `curl -L -o OpenROM.flatpak ${OPENROM_DL}/flatpak && flatpak install --user OpenROM.flatpak`,
+  /** Windows Package Manager install command (M5Dev.OpenROM is published in winget-pkgs). */
+  wingetInstall: 'winget install M5Dev.OpenROM',
 } as const;
 
 /** Shown when the catalog is genuinely empty — never replaced with fake rows. */

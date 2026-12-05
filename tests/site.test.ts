@@ -31,4 +31,5 @@ test('install commands are copy-ready', () => {
   assert.equal(OPENROM.brew.tap, 'brew tap OpenROMs/tap');
   assert.equal(OPENROM.brew.install, 'brew install --cask openrom');
   assert.equal(OPENROM.brew.command, 'brew tap OpenROMs/tap && brew install --cask openrom');
+  assert.equal(OPENROM.wingetInstall, 'winget install M5Dev.OpenROM');
 });
