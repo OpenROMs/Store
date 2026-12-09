@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 2,
+  "id": "nkit2iso",
+  "name": "NKit2ISO",
+  "version": "0.1.2",
+  "minCoreVersion": "4.0.0",
+  "description": "Fast, dependency-free Go utility to restore GameCube and Wii NKit images (.nkit.iso / .nkit.gcz) to bit-exact Redump-verified ISOs.",
+  "publisher": {
+    "id": "m5dev",
+    "name": "M5 Dev",
+    "verified": true
+  },
+  "category": "Nintendo",
+  "routes": [
+    { "from": "NKIT.ISO", "to": "ISO", "override": false },
+    { "from": "NKIT.GCZ", "to": "ISO", "override": false }
+  ],
+  "execution": {
+    "kind": "process",
+    "timeoutSeconds": 0,
+    "successExitCodes": [0],
+    "environments": {
+      "windows_x64": {
+        "executable": "bin/windows/x86_64/nkit2iso.exe",
+        "sha256": "80b3cfa7e45d1b8a61d13173bb0dac244f5338f2b6918c9c576f968b5a8909fe"
+      },
+      "linux_x64": {
+        "executable": "bin/linux/x86_64/nkit2iso",
+        "sha256": "2ff769233214a8374ccfaff73025c7a983c629aaf47018b0ef3ad0e57013994a"
+      },
+      "linux_arm64": {
+        "executable": "bin/linux/arm64/nkit2iso",
+        "sha256": "c1bbbe75f2b1617c0b9031dae5836531d2783bd0633cee0c5ab5d3a5a04b9c57"
+      },
+      "macos_x64": {
+        "executable": "bin/macos/nkit2iso",
+        "sha256": "906a203ef143f79d9cecf7caf36def2788a24da1c19a954e7b61700e45caae1f"
+      },
+      "macos_arm64": {
+        "executable": "bin/macos/nkit2iso",
+        "sha256": "906a203ef143f79d9cecf7caf36def2788a24da1c19a954e7b61700e45caae1f"
+      }
+    },
+    "args": [
+      { "kind": "executable" },
+      { "kind": "literal", "value": "-i" },
+      { "kind": "input" },
+      { "kind": "literal", "value": "-o" },
+      { "kind": "output" }
+    ]
+  }
+}
