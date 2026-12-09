@@ -7,8 +7,9 @@ that ecosystem inside OpenROM.
 
 - Publisher: **M5 Dev** (`m5dev`)
 - Category: Sega
-- Version: 0.1.0
-- Upstream: <https://github.com/ralfguth/saturn-patcher-egui>
+- Version: 0.2.1
+- Upstream: <https://github.com/OpenROMs/saturn-patcher> (port of
+  <https://github.com/ralfguth/saturn-patcher-egui>)
 
 ## Supported platforms
 
@@ -16,27 +17,42 @@ that ecosystem inside OpenROM.
 | --- | --- | --- |
 | Windows | x86_64 | `bin/windows/x86_64/saturn-patcher.exe` |
 | Linux | x86_64 | `bin/linux/x86_64/saturn-patcher` |
+| Linux | arm64 | `bin/linux/arm64/saturn-patcher` |
+| macOS | Apple Silicon (arm64) | `bin/macos/arm64/saturn-patcher` |
+| macOS | Intel (x86_64) | `bin/macos/x86_64/saturn-patcher` |
 
-These are the only two builds upstream publishes for v0.1.0. macOS and Linux
-arm64 are **not** shipped: the upstream release workflow builds just
-`linux-x86_64` and `windows-x86_64`, and a clean-room re-implementation has to
-be compiled per target, so there is nothing to package for the other
-architectures yet. The manifest declares only what actually exists rather than
-pointing at binaries that would 404 or fail their checksum.
+v0.2.1 is the first release with **macOS** and **Linux arm64** builds. Linux
+needs `libzip.so.4`, which ships in the sibling `libs/` directory; the macOS
+binaries resolve their OpenSSL, libzip, zstd and lzma dylibs the same way
+(`@executable_path/libs/`). Keep the `libs/` directories next to the binaries
+when unpacking by hand — OpenROM extracts the whole archive and preserves the
+layout.
 
 ## Usage
 
-The tool is applied **in place** and takes exactly two positional arguments:
+The tool takes positional arguments and has two modes:
 
 ```bash
+# Apply a patch. Rewrites Track 1 of the .bin IN PLACE.
 saturn-patcher <patch.ssp> <track1.bin>
+
+# Build a patch from an original and a modified Track 1 .bin.
+saturn-patcher build <original.bin> <modified.bin> <out.ssp> [--version <v>]
 ```
 
-It rewrites Track 1 of a raw **2352-byte/sector** `.bin` rip. It does not create
-a new file, so copy your dump first — the tool does not back up.
+Applying rewrites Track 1 of a raw **2352-byte/sector** `.bin` rip. It does not
+create a new file, so copy your dump first — the tool does not back up.
 
 In OpenROM this is the SSP apply path: OpenROM resolves the `saturn-patcher`
 binary for your platform and runs it with the patch and the track-1 BIN.
+
+### `.ssp` Patch Builder
+
+v0.2.0 added a native builder, so translations and hacks can be *created* with
+the same binary that applies them. It walks the ISO9660 tree of both Track 1
+BINs, `bsdiff`s every changed file and writes `changes.md5`, `version.txt` and
+one patch entry per file, producing an archive that Sega Saturn Patcher reads.
+`--version <v>` sets the `version.txt` label (default `1.0`).
 
 ### Supported routes
 
@@ -53,6 +69,9 @@ A clean-room re-implementation of the `.ssp` apply path — no .NET, no Wine:
 3. `bsdiff` patching of each file.
 4. Mode-1 EDC + ECC P/Q regeneration so the result stays a valid disc.
 
+The builder runs the same pipeline in reverse: it diffs each changed file and
+writes the `.ssp` archive directly.
+
 ### Limitations
 
 - Only handles `.ssp` patches that keep every patched file the same size
@@ -62,9 +81,10 @@ A clean-room re-implementation of the `.ssp` apply path — no .NET, no Wine:
 
 ## Licensing and credit
 
-This extension repackages the upstream **v0.1.0** release binaries unmodified.
+This extension repackages the **v0.2.1** release binaries from
+[OpenROMs/saturn-patcher](https://github.com/OpenROMs/saturn-patcher) unmodified.
 The bundled `LICENSE` is the upstream **GNU General Public License v2.0**
-(`GPL-2.0-only`), which is the license upstream declares in `Cargo.toml`.
+(`GPL-2.0-only`).
 
 Credit to **Ralf Guth** (<https://github.com/ralfguth>) for
 `saturn-patcher-egui`, and to the wider **Sega Saturn preservation and

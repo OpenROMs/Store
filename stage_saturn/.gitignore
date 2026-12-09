@@ -1,5 +1,5 @@
-# Staged plugin binaries are build inputs fetched from the upstream v0.1.0
-# release (github.com/ralfguth/saturn-patcher-egui/releases), not source. The
+# Staged plugin binaries are build inputs fetched from the v0.2.1 release
+# (github.com/OpenROMs/saturn-patcher/releases), not source. The
 # manifest, README and LICENSE are committed so the bundle contents stay
 # reviewable; the binary payload is not.
 bin/
