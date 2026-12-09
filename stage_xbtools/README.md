@@ -5,7 +5,7 @@ XISO, CCI, CSO, ZAR and GoD, verifies disc geometry and checksums, extracts
 files, and rebuilds an image's AVL tree.
 
 - Publisher: **M5 Dev** (`m5dev`)
-- Category: Microsoft
+- Category: Xbox
 - Version: 1.0.0
 - Upstream: <https://github.com/OpenROMs/xbtools>
 

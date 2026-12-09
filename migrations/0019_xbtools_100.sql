@@ -65,7 +65,7 @@ VALUES
     'm5dev',
     'M5 Dev',
     1,
-    'Microsoft',
+    'Xbox',
     'Original Xbox and Xbox 360 disc images: read XISO, CCI, ZAR, CSO and GoD, and rebuild a clean XISO.',
     concat_ws(char(10),
     '### XBTools',
@@ -162,7 +162,7 @@ VALUES
     '["ZAR -> XISO","CCI -> XISO","CSO -> XISO"]',
     '["Windows","Linux","macOS"]',
     'https://downloads.sourceforge.net/project/openrom-plugins/m5dev/xbtools/1.0.0/xbtools-1.0.0.orplug',
-    '90b834665def3287f07e68b72a35c50cb40c36ee178427f7cbc4674b61e2027f',
+    '0e0c78aa6037f116a15f5696c591610819ac72576680a2a4d62060df58f93849',
     'hard-drive',
     0
   )
@@ -191,5 +191,5 @@ VALUES
     '1.0.0',
     '4.0.0',
     'https://downloads.sourceforge.net/project/openrom-plugins/m5dev/xbtools/1.0.0/xbtools-1.0.0.orplug',
-    '90b834665def3287f07e68b72a35c50cb40c36ee178427f7cbc4674b61e2027f'
+    '0e0c78aa6037f116a15f5696c591610819ac72576680a2a4d62060df58f93849'
   );

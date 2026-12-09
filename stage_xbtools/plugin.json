@@ -10,7 +10,7 @@
     "name": "M5 Dev",
     "verified": true
   },
-  "category": "Microsoft",
+  "category": "Xbox",
   "routes": [
     { "from": "ZAR", "to": "XISO" },
     { "from": "CCI", "to": "XISO" },
