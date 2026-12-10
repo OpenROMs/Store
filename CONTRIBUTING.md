@@ -62,6 +62,10 @@ verified automatically; otherwise a maintainer reviews it.
 
 ## 4. Prepare your extension metadata
 
+The `plugin.json` inside your `.orplug` must validate against
+[`orplug.v2.schema.json`](https://github.com/OpenROMs/manifests/blob/main/schemas/orplug.v2.schema.json) — see
+[`OpenROMs/manifests`](https://github.com/OpenROMs/manifests) for the schema, the reference docs and examples.
+
 There is no manifest file to commit. An extension row in D1 carries the same
 fields, so prepare them as a JSON object to hand to a maintainer:
 

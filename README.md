@@ -340,6 +340,10 @@ what the bundle contains. A **`.orskin` v2** theme is a ZIP at the archive root
 with `skin.json` (plus `wallpaper.png`, `preview.png`, and optional deluxe assets:
 `font.ttf` + `font-LICENSE.txt`, `icons/*.png`, `dropzone.png`).
 
+The bundle formats are specified in [`OpenROMs/manifests`](https://github.com/OpenROMs/manifests): JSON Schemas for
+`plugin.json` and `skin.json`, plus working examples. Add `$schema` to a staged
+manifest to get editor validation — the loaders ignore the key.
+
 1. **Stage** the theme files in a directory (for example `stage_skin_v2/`).
 2. **Package** deterministically — the same staged files always yield the same
    SHA-256, so the checksum in D1 is independently reproducible:
