@@ -1,0 +1,37 @@
+{
+  "$schema": "https://raw.githubusercontent.com/OpenROMs/manifests/main/schemas/orskin.v2.schema.json",
+  "specVersion": 2,
+  "id": "cyberpunk-neon",
+  "name": "Cyberpunk Neon",
+  "author": "M5 Dev",
+  "version": "1.0.0",
+  "mode": "dark",
+  "hasCustomFont": false,
+  "hasCustomIcons": false,
+  "hasCustomDropzone": false,
+  "ui": {
+    "borderRadius": 12,
+    "wallpaperOpacity": 0.15,
+    "wallpaperBlur": 0
+  },
+  "borderRadius": 12,
+  "wallpaperOpacity": 0.15,
+  "wallpaperBlur": 0,
+  "colors": {
+    "background": "#0d0e15",
+    "surface": "#161926",
+    "card": "#1e2235",
+    "accent": "#e94560",
+    "accentSecondary": "#00f0ff",
+    "text": "#ffffff",
+    "textMuted": "#8b949e",
+    "border": "#2d334d"
+  },
+  "openrom": {
+    "sidebarBg": "#0b0c12",
+    "terminalBg": "#05060a",
+    "terminalText": "#00e676",
+    "fontFamily": "Sans-Serif",
+    "layout": "sidebar_left"
+  }
+}
