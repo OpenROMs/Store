@@ -1,0 +1,299 @@
+{
+  "$schema": "https://raw.githubusercontent.com/OpenROMs/manifests/main/schemas/orplug.v3.schema.json",
+  "schemaVersion": 3,
+  "id": "nsz",
+  "name": "NSZ",
+  "version": "5.0.0",
+  "minCoreVersion": "4.3.0",
+  "description": "Compress NSP/XCI to NSZ/XCZ, decompress back, and verify dumps. Uses the prod.keys you supply; no keys are bundled.",
+  "publisher": {
+    "id": "m5dev",
+    "name": "M5 Dev",
+    "verified": true
+  },
+  "category": "Nintendo",
+  "routes": [
+    {
+      "from": "NSP",
+      "to": "NSZ"
+    },
+    {
+      "from": "XCI",
+      "to": "XCZ"
+    },
+    {
+      "from": "NSZ",
+      "to": "NSP"
+    },
+    {
+      "from": "XCZ",
+      "to": "XCI"
+    }
+  ],
+  "extensions": [
+    {
+      "ext": ".nsp",
+      "format": "NSP",
+      "platform": "Nintendo Switch",
+      "color": "#e60012"
+    },
+    {
+      "ext": ".nsz",
+      "format": "NSZ",
+      "platform": "Nintendo Switch",
+      "color": "#e60012"
+    },
+    {
+      "ext": ".xci",
+      "format": "XCI",
+      "platform": "Nintendo Switch",
+      "color": "#e60012"
+    },
+    {
+      "ext": ".xcz",
+      "format": "XCZ",
+      "platform": "Nintendo Switch",
+      "color": "#e60012"
+    }
+  ],
+  "actions": [
+    {
+      "id": "compress",
+      "label": "Compress",
+      "description": "NSP to NSZ, XCI to XCZ.",
+      "routes": [
+        {
+          "from": "NSP",
+          "to": "NSZ"
+        },
+        {
+          "from": "XCI",
+          "to": "XCZ"
+        }
+      ],
+      "execution": {
+        "kind": "process",
+        "timeoutSeconds": 0,
+        "successExitCodes": [
+          0
+        ],
+        "environments": {
+          "windows_x64": {
+            "executable": "bin/windows/x86_64/nsz.exe",
+            "sha256": "341b395c18679bf4c01f0bf2fb0e22e315a64b34fad51064781f5155a978883d"
+          },
+          "windows_arm64": {
+            "executable": "bin/windows/arm64/nsz.exe",
+            "sha256": "36da3d5da69e22941531e05e605c6946e04d3ab1a2f561175b169ed246ff4333"
+          },
+          "linux_x64": {
+            "executable": "bin/linux/x86_64/nsz",
+            "sha256": "112b39019ebe284b9a6f8c1d4e28205d79f5cc8ae935508ad1b5049b7d5ffb28"
+          },
+          "linux_arm64": {
+            "executable": "bin/linux/arm64/nsz",
+            "sha256": "ac5d04a4bdc60c07ae1aac583e6a4c98d367300e4fa2700a7cecf46d69886e8c"
+          },
+          "macos_arm64": {
+            "executable": "bin/macos/arm64/nsz",
+            "sha256": "4df508f8fd0aa28320e99063b73a5402b9877e17adb14621d8907b9c0c6d35f6"
+          }
+        },
+        "args": [
+          {
+            "kind": "executable"
+          },
+          {
+            "kind": "literal",
+            "value": "-C"
+          },
+          {
+            "kind": "field",
+            "field": "rom"
+          },
+          {
+            "kind": "literal",
+            "value": "-l"
+          },
+          {
+            "kind": "field",
+            "field": "level"
+          },
+          {
+            "kind": "field",
+            "field": "mode"
+          },
+          {
+            "kind": "literal",
+            "value": "-o"
+          },
+          {
+            "kind": "field",
+            "field": "outdir"
+          },
+          {
+            "kind": "literal",
+            "value": "--keys"
+          },
+          {
+            "kind": "field",
+            "field": "keys"
+          }
+        ],
+        "permissions": [
+          "fs.read:input",
+          "fs.read:plugin",
+          "fs.write:output"
+        ],
+        "limits": {
+          "memoryMb": 4096
+        }
+      }
+    },
+    {
+      "id": "decompress",
+      "label": "Decompress",
+      "description": "NSZ to NSP, XCZ to XCI.",
+      "routes": [
+        {
+          "from": "NSZ",
+          "to": "NSP"
+        },
+        {
+          "from": "XCZ",
+          "to": "XCI"
+        }
+      ],
+      "execution": {
+        "kind": "process",
+        "timeoutSeconds": 0,
+        "successExitCodes": [
+          0
+        ],
+        "environments": {
+          "windows_x64": {
+            "executable": "bin/windows/x86_64/nsz.exe",
+            "sha256": "341b395c18679bf4c01f0bf2fb0e22e315a64b34fad51064781f5155a978883d"
+          },
+          "windows_arm64": {
+            "executable": "bin/windows/arm64/nsz.exe",
+            "sha256": "36da3d5da69e22941531e05e605c6946e04d3ab1a2f561175b169ed246ff4333"
+          },
+          "linux_x64": {
+            "executable": "bin/linux/x86_64/nsz",
+            "sha256": "112b39019ebe284b9a6f8c1d4e28205d79f5cc8ae935508ad1b5049b7d5ffb28"
+          },
+          "linux_arm64": {
+            "executable": "bin/linux/arm64/nsz",
+            "sha256": "ac5d04a4bdc60c07ae1aac583e6a4c98d367300e4fa2700a7cecf46d69886e8c"
+          },
+          "macos_arm64": {
+            "executable": "bin/macos/arm64/nsz",
+            "sha256": "4df508f8fd0aa28320e99063b73a5402b9877e17adb14621d8907b9c0c6d35f6"
+          }
+        },
+        "args": [
+          {
+            "kind": "executable"
+          },
+          {
+            "kind": "literal",
+            "value": "-D"
+          },
+          {
+            "kind": "field",
+            "field": "rom_dec"
+          },
+          {
+            "kind": "literal",
+            "value": "-o"
+          },
+          {
+            "kind": "field",
+            "field": "outdir_dec"
+          },
+          {
+            "kind": "literal",
+            "value": "--keys"
+          },
+          {
+            "kind": "field",
+            "field": "keys_dec"
+          }
+        ],
+        "permissions": [
+          "fs.read:input",
+          "fs.read:plugin",
+          "fs.write:output"
+        ],
+        "limits": {
+          "memoryMb": 2048
+        }
+      }
+    },
+    {
+      "id": "verify",
+      "label": "Verify",
+      "description": "Check a dump against its hashes without writing anything.",
+      "routes": [],
+      "execution": {
+        "kind": "process",
+        "timeoutSeconds": 0,
+        "successExitCodes": [
+          0
+        ],
+        "environments": {
+          "windows_x64": {
+            "executable": "bin/windows/x86_64/nsz.exe",
+            "sha256": "341b395c18679bf4c01f0bf2fb0e22e315a64b34fad51064781f5155a978883d"
+          },
+          "windows_arm64": {
+            "executable": "bin/windows/arm64/nsz.exe",
+            "sha256": "36da3d5da69e22941531e05e605c6946e04d3ab1a2f561175b169ed246ff4333"
+          },
+          "linux_x64": {
+            "executable": "bin/linux/x86_64/nsz",
+            "sha256": "112b39019ebe284b9a6f8c1d4e28205d79f5cc8ae935508ad1b5049b7d5ffb28"
+          },
+          "linux_arm64": {
+            "executable": "bin/linux/arm64/nsz",
+            "sha256": "ac5d04a4bdc60c07ae1aac583e6a4c98d367300e4fa2700a7cecf46d69886e8c"
+          },
+          "macos_arm64": {
+            "executable": "bin/macos/arm64/nsz",
+            "sha256": "4df508f8fd0aa28320e99063b73a5402b9877e17adb14621d8907b9c0c6d35f6"
+          }
+        },
+        "args": [
+          {
+            "kind": "executable"
+          },
+          {
+            "kind": "literal",
+            "value": "-V"
+          },
+          {
+            "kind": "field",
+            "field": "rom_ver"
+          },
+          {
+            "kind": "literal",
+            "value": "--keys"
+          },
+          {
+            "kind": "field",
+            "field": "keys_ver"
+          }
+        ],
+        "permissions": [
+          "fs.read:input",
+          "fs.read:plugin"
+        ],
+        "limits": {
+          "memoryMb": 2048
+        }
+      }
+    }
+  ],
+  "ui": "ui.json"
+}

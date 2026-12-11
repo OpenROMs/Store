@@ -60,6 +60,75 @@ PERMISSIONS = (
 SCRIPT_ENTRYPOINTS = {"python": ".py", "javascript": (".js", ".mjs", ".cjs")}
 SCRIPT_RUNTIMES = {"python": ("python",), "javascript": ("node", "quickjs")}
 
+# `additionalProperties: false` in the schema means an unknown key is a hard
+# error there, and it is the easiest mistake to make (a `license` or `homepage`
+# copied in from another manifest format). Mirror the v3 key sets here so the
+# offline check catches it too.
+PUBLISHER_KEYS = frozenset({"id", "name", "verified"})
+V3_ROOT_KEYS = frozenset(
+    {
+        "$schema",
+        "$comment",
+        "schemaVersion",
+        "id",
+        "name",
+        "version",
+        "minCoreVersion",
+        "description",
+        "publisher",
+        "category",
+        "routes",
+        "extensions",
+        "execution",
+        "actions",
+        "ui",
+    }
+)
+ACTION_KEYS = frozenset({"id", "label", "description", "routes", "execution"})
+EXECUTION_KEYS = frozenset(
+    {
+        "kind",
+        "environments",
+        "runtime",
+        "entrypoint",
+        "module",
+        "imports",
+        "args",
+        "permissions",
+        "limits",
+        "successExitCodes",
+        "timeoutSeconds",
+    }
+)
+UI_KEYS = frozenset({"$schema", "$comment", "title", "description", "tabs"})
+TAB_KEYS = frozenset({"id", "label", "description", "sections"})
+SECTION_KEYS = frozenset({"title", "description", "elements"})
+ELEMENT_KEYS = frozenset(
+    {
+        "type",
+        "id",
+        "label",
+        "description",
+        "options",
+        "default",
+        "required",
+        "extensions",
+        "multiple",
+        "mode",
+        "action",
+        "primary",
+        "text",
+    }
+)
+
+
+def _check_keys(node: Any, allowed: frozenset[str], where: str) -> None:
+    if not isinstance(node, dict):
+        return
+    unknown = sorted(set(node) - allowed)
+    if unknown:
+        raise ManifestError(f"{where} has unknown key(s): {', '.join(unknown)}")
+
 
 class ManifestError(Exception):
     """A staged manifest the store refuses to publish."""
@@ -127,6 +196,7 @@ def _check_common(manifest: dict[str, Any]) -> None:
     if publisher is not None:
         if not isinstance(publisher, dict) or not publisher.get("id") or not publisher.get("name"):
             raise ManifestError("publisher needs an id and a name")
+        _check_keys(publisher, PUBLISHER_KEYS, "publisher")
 
 
 def _check_relative(path: str, what: str, stage_dir: str, *, required: bool = True) -> None:
@@ -164,6 +234,7 @@ def _check_execution(
 ) -> str:
     if not isinstance(execution, dict):
         raise ManifestError(f"{where} must be an object")
+    _check_keys(execution, EXECUTION_KEYS, where)
     kind = execution.get("kind")
     if kind not in EXECUTION_KINDS:
         raise ManifestError(f"{where}.kind {kind!r} is not one of {EXECUTION_KINDS}")
@@ -214,6 +285,7 @@ def _check_execution(
 
 def _check_v3(manifest: dict[str, Any], stage_dir: str, require_binaries: bool) -> list[str]:
     notes: list[str] = []
+    _check_keys(manifest, V3_ROOT_KEYS, "plugin.json")
     elements, actions = _ui_elements_and_actions(manifest, stage_dir)
 
     has_execution = "execution" in manifest
@@ -230,6 +302,7 @@ def _check_v3(manifest: dict[str, Any], stage_dir: str, require_binaries: bool) 
         for index, action in enumerate(declared):
             if not isinstance(action, dict) or not action.get("id"):
                 raise ManifestError(f"actions[{index}] needs an id")
+            _check_keys(action, ACTION_KEYS, f"actions[{index}]")
             action_id = action["id"]
             if not ACTION_ID.match(action_id):
                 raise ManifestError(f"action id {action_id!r} must match {ACTION_ID.pattern}")
@@ -317,13 +390,17 @@ def _iter_elements(manifest: dict[str, Any], stage_dir: str):
     document = _ui_document(manifest, stage_dir)
     if document is None:
         return
+    _check_keys(document, UI_KEYS, "the UI descriptor")
     tabs = document.get("tabs")
     if not isinstance(tabs, list) or not tabs:
         raise ManifestError("the UI descriptor needs a non-empty `tabs` array")
     for tab in tabs:
+        _check_keys(tab, TAB_KEYS, "a UI tab")
         for section in tab.get("sections") or []:
+            _check_keys(section, SECTION_KEYS, "a UI section")
             for element in section.get("elements") or []:
                 if isinstance(element, dict):
+                    _check_keys(element, ELEMENT_KEYS, "a UI element")
                     yield element
 
 

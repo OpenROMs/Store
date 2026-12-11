@@ -338,17 +338,27 @@ created in D1 through the site, and binaries are uploaded to SourceForge.
    manifest that names a UI field nobody declares, a button that runs an action
    nobody defines, or a script entrypoint that is not in the stage directory is
    refused before an archive exists. `stage_d3dse/` is a complete v3 example:
-   two `actions`, a `ui.json` sidecar with one tab per action.
-2. **Upload** the bundle to SourceForge FRS:
+   two `actions`, a `ui.json` sidecar with one tab per action. `stage_nsz/` shows
+   the multi-platform `process` shape, where upstream binaries are fetched (and
+   digest-checked) by `stage_nsz/fetch_binaries.sh` rather than committed.
+2. **Upload** the bundle to SourceForge FRS, under `<publisher>/<plugin>/<version>/`:
 
    ```bash
-   rsync -av -e ssh "./<plugin-id>-<version>.orplug" \
-     "$SF_USER@frs.sourceforge.net:/home/frs/project/openrom-plugins/"
+   ID=<plugin-id>; VERSION=<version>
+   # SourceForge's restricted shell has no mkdir and its rsync (3.1.4dev) has no
+   # --mkpath, so the folders are created over sftp first.
+   printf -- '-mkdir /home/frs/project/openrom-plugins/m5dev/%s\n-mkdir /home/frs/project/openrom-plugins/m5dev/%s/%s\n' \
+     "$ID" "$ID" "$VERSION" | sftp "$SF_USER@frs.sourceforge.net"
+   rsync -av -e ssh "./$ID-$VERSION.orplug" \
+     "$SF_USER@frs.sourceforge.net:/home/frs/project/openrom-plugins/m5dev/$ID/$VERSION/"
    ```
 
    The bundle is then served from
-   `https://downloads.sourceforge.net/project/openrom-plugins/<plugin-id>-<version>.orplug`.
-   Note: SourceForge FRS rejects hidden files (dotfiles), so keep a normal filename.
+   `https://downloads.sourceforge.net/project/openrom-plugins/m5dev/<plugin-id>/<version>/<plugin-id>-<version>.orplug`.
+
+   FRS indexes new files asynchronously: a fresh upload answers 404 for a minute
+   or three before it starts returning 200, so poll the URL instead of assuming
+   the upload failed. Keep normal filenames — FRS rejects dotfiles.
 3. **Compute the SHA-256** of the exact file you uploaded:
 
    ```bash

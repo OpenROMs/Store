@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
+import { existsSync, mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -145,6 +145,46 @@ test('a missing entrypoint file is refused', () => {
   } finally {
     rmSync(stage, { recursive: true, force: true });
   }
+});
+
+test('an unknown key at the root is refused, like the schema refuses it', () => {
+  const stage = makeStage(
+    baseManifest({ license: 'MIT' }),
+    uiWith([{ type: 'filePicker', id: 'rom', label: 'ROM' }]),
+  );
+  try {
+    const result = check(stage);
+    assert.equal(result.code, 1);
+    assert.match(result.err, /plugin\.json has unknown key\(s\): license/);
+  } finally {
+    rmSync(stage, { recursive: true, force: true });
+  }
+});
+
+test('an unknown key inside an action is refused', () => {
+  const manifest = baseManifest();
+  (manifest.actions as Record<string, unknown>[])[0].timeout = 10;
+  const stage = makeStage(manifest, uiWith([{ type: 'filePicker', id: 'rom', label: 'ROM' }]));
+  try {
+    const result = check(stage);
+    assert.equal(result.code, 1);
+    assert.match(result.err, /actions\[0\] has unknown key\(s\): timeout/);
+  } finally {
+    rmSync(stage, { recursive: true, force: true });
+  }
+});
+
+test('the shipped nsz stage validates once its binaries are fetched', (t) => {
+  // The 53 MB of upstream binaries are fetched by stage_nsz/fetch_binaries.sh,
+  // not committed, so this check only runs where they are present.
+  const stage = new URL('../stage_nsz', import.meta.url).pathname;
+  if (!existsSync(`${stage}/bin/linux/x86_64/nsz`)) {
+    t.skip('stage_nsz/bin is absent; run stage_nsz/fetch_binaries.sh first');
+    return;
+  }
+  const result = check(stage);
+  assert.equal(result.code, 0, result.err);
+  assert.match(result.out, /actions: compress, decompress, verify/);
 });
 
 test('the d3dse manifest and UI match the canonical schema when it is available', () => {

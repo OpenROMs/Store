@@ -1,0 +1,197 @@
+{
+  "$schema": "https://raw.githubusercontent.com/OpenROMs/manifests/main/schemas/orplug.v3.schema.json#/$defs/ui",
+  "title": "NSZ",
+  "description": "Compress, decompress and verify Nintendo Switch dumps.",
+  "tabs": [
+    {
+      "id": "compress",
+      "label": "Compress",
+      "description": "NSP to NSZ, XCI to XCZ.",
+      "sections": [
+        {
+          "elements": [
+            {
+              "type": "filePicker",
+              "id": "rom",
+              "label": "Game to compress",
+              "description": "An .nsp or .xci dump.",
+              "extensions": [
+                ".nsp",
+                ".xci"
+              ],
+              "required": true
+            },
+            {
+              "type": "dropdown",
+              "id": "level",
+              "label": "Compression level",
+              "description": "Higher levels take longer and use more memory. 18 is the NSZ default, 22 is the maximum.",
+              "options": [
+                {
+                  "value": "15",
+                  "label": "15 \u2014 fast"
+                },
+                {
+                  "value": "18",
+                  "label": "18 \u2014 default"
+                },
+                {
+                  "value": "22",
+                  "label": "22 \u2014 maximum (slow)"
+                }
+              ],
+              "default": "18",
+              "required": true
+            },
+            {
+              "type": "dropdown",
+              "id": "mode",
+              "label": "Container mode",
+              "options": [
+                {
+                  "value": "--solid",
+                  "label": "Solid \u2014 smallest file, must be installed or decompressed before play"
+                },
+                {
+                  "value": "--block",
+                  "label": "Block \u2014 larger, mountable for random read access"
+                }
+              ],
+              "default": "--solid",
+              "required": true
+            },
+            {
+              "type": "folderPicker",
+              "id": "outdir",
+              "label": "Output folder",
+              "description": "Where the .nsz / .xcz is written.",
+              "required": true
+            },
+            {
+              "type": "filePicker",
+              "id": "keys",
+              "label": "prod.keys / keys.txt",
+              "description": "Path to a hactool-compatible keys file, or to a directory holding prod.keys / keys.txt. Leave it empty to use the default search (~/.switch/prod.keys, then ~/.config/nsz/prod.keys, then prod.keys next to the executable).",
+              "extensions": [
+                ".keys",
+                ".txt"
+              ],
+              "required": false
+            },
+            {
+              "type": "note",
+              "id": "keys_note",
+              "text": "NSZ ships no keys. Point this at your own prod.keys, or leave it empty and place the file at ~/.switch/prod.keys."
+            },
+            {
+              "type": "button",
+              "id": "run_compress",
+              "label": "Compress",
+              "action": "compress",
+              "primary": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "decompress",
+      "label": "Decompress",
+      "description": "NSZ to NSP, XCZ to XCI.",
+      "sections": [
+        {
+          "elements": [
+            {
+              "type": "filePicker",
+              "id": "rom_dec",
+              "label": "Game to decompress",
+              "description": "An .nsz or .xcz archive.",
+              "extensions": [
+                ".nsz",
+                ".xcz"
+              ],
+              "required": true
+            },
+            {
+              "type": "folderPicker",
+              "id": "outdir_dec",
+              "label": "Output folder",
+              "description": "Where the .nsp / .xci is written.",
+              "required": true
+            },
+            {
+              "type": "filePicker",
+              "id": "keys_dec",
+              "label": "prod.keys / keys.txt",
+              "description": "Path to a hactool-compatible keys file, or to a directory holding prod.keys / keys.txt. Leave it empty to use the default search (~/.switch/prod.keys, then ~/.config/nsz/prod.keys, then prod.keys next to the executable).",
+              "extensions": [
+                ".keys",
+                ".txt"
+              ],
+              "required": false
+            },
+            {
+              "type": "note",
+              "id": "keys_note_dec",
+              "text": "Decompression needs the same keys the archive was made with."
+            },
+            {
+              "type": "button",
+              "id": "run_decompress",
+              "label": "Decompress",
+              "action": "decompress",
+              "primary": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "verify",
+      "label": "Verify",
+      "description": "Check hashes of an existing dump.",
+      "sections": [
+        {
+          "elements": [
+            {
+              "type": "filePicker",
+              "id": "rom_ver",
+              "label": "File to verify",
+              "description": "An .nsp, .nsz, .xci or .xcz file.",
+              "extensions": [
+                ".nsp",
+                ".nsz",
+                ".xci",
+                ".xcz"
+              ],
+              "required": true
+            },
+            {
+              "type": "filePicker",
+              "id": "keys_ver",
+              "label": "prod.keys / keys.txt",
+              "description": "Path to a hactool-compatible keys file, or to a directory holding prod.keys / keys.txt. Leave it empty to use the default search (~/.switch/prod.keys, then ~/.config/nsz/prod.keys, then prod.keys next to the executable).",
+              "extensions": [
+                ".keys",
+                ".txt"
+              ],
+              "required": false
+            },
+            {
+              "type": "note",
+              "id": "keys_note_ver",
+              "text": "Verification reads only. It never writes to the file it checks."
+            },
+            {
+              "type": "button",
+              "id": "run_verify",
+              "label": "Verify",
+              "action": "verify",
+              "primary": true
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
