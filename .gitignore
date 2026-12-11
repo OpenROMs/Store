@@ -12,6 +12,10 @@ public/images/previews/
 sf_probe_healthcheck.txt
 temp_healthcheck.txt
 
+# Dreamcast Toolkit ships dctool and xdelta3 binaries. They are fetched, not
+# committed; run stage_dctool/fetch_binaries.sh before packaging.
+stage_dctool/bin/
+
 # NSZ ships upstream's prebuilt CLI binaries (~53 MB). They are fetched, not
 # committed; run stage_nsz/fetch_binaries.sh before packaging.
 stage_nsz/bin/
