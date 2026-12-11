@@ -62,9 +62,19 @@ verified automatically; otherwise a maintainer reviews it.
 
 ## 4. Prepare your extension metadata
 
-The `plugin.json` inside your `.orplug` must validate against
-[`orplug.v2.schema.json`](https://github.com/OpenROMs/manifests/blob/main/schemas/orplug.v2.schema.json) — see
-[`OpenROMs/manifests`](https://github.com/OpenROMs/manifests) for the schema, the reference docs and examples.
+The `plugin.json` inside your `.orplug` must validate against the schema for the
+version you target — [`orplug.v2.schema.json`](https://github.com/OpenROMs/manifests/blob/main/schemas/orplug.v2.schema.json)
+for a single-execution plugin, or
+[`orplug.v3.schema.json`](https://github.com/OpenROMs/manifests/blob/main/schemas/orplug.v3.schema.json)
+for one with multiple `actions` and a `ui.json` sidecar. See
+[`OpenROMs/manifests`](https://github.com/OpenROMs/manifests) for the schemas, the
+reference docs and examples, and `stage_d3dse/` in this repository for a complete
+v3 example.
+
+`scripts/package_orplug.py` validates the staged manifest before packaging, so
+run it rather than zipping by hand: it catches a `field` argument that no UI
+element declares, a button that names an undefined action, and a missing script
+entrypoint.
 
 There is no manifest file to commit. An extension row in D1 carries the same
 fields, so prepare them as a JSON object to hand to a maintainer:

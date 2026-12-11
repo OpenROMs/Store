@@ -24,6 +24,12 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      # The unit tests cover the D1 query builders, the manifest validators and
+      # the packaging scripts. Several of them shell out to python3, which the
+      # ubuntu runner already has.
+      - name: Test
+        run: npm test
+
       - name: Build
         run: npm run build
 

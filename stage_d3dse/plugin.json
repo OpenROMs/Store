@@ -1,0 +1,162 @@
+{
+  "$schema": "https://raw.githubusercontent.com/OpenROMs/manifests/main/schemas/orplug.v3.schema.json",
+  "schemaVersion": 3,
+  "id": "d3dse",
+  "name": "d3DSe",
+  "version": "1.0.0",
+  "minCoreVersion": "4.3.0",
+  "description": "Decrypt or re-encrypt Nintendo 3DS images (.3ds, .cci, .cxi, .cia) with the aes_keys.txt you supply. No keys are bundled.",
+  "publisher": {
+    "id": "m5dev",
+    "name": "M5 Dev",
+    "verified": true
+  },
+  "category": "Nintendo",
+  "extensions": [
+    {
+      "ext": ".3ds",
+      "format": "3DS",
+      "platform": "Nintendo 3DS"
+    },
+    {
+      "ext": ".cci",
+      "format": "3DS",
+      "platform": "Nintendo 3DS"
+    },
+    {
+      "ext": ".cxi",
+      "format": "CXI",
+      "platform": "Nintendo 3DS"
+    },
+    {
+      "ext": ".cia",
+      "format": "CIA",
+      "platform": "Nintendo 3DS"
+    }
+  ],
+  "actions": [
+    {
+      "id": "decrypt",
+      "label": "Decrypt",
+      "description": "Remove the AES layer so emulators and tools can read the image.",
+      "routes": [
+        {
+          "from": "3DS",
+          "to": "3DS-Decrypted"
+        }
+      ],
+      "execution": {
+        "kind": "python",
+        "runtime": {
+          "name": "python",
+          "version": ">=3.10"
+        },
+        "entrypoint": "decrypt.py",
+        "args": [
+          {
+            "kind": "field",
+            "field": "rom"
+          },
+          {
+            "kind": "literal",
+            "value": "--keys"
+          },
+          {
+            "kind": "field",
+            "field": "aes_keys"
+          },
+          {
+            "kind": "literal",
+            "value": "--seeddb"
+          },
+          {
+            "kind": "field",
+            "field": "seeddb"
+          },
+          {
+            "kind": "literal",
+            "value": "-o"
+          },
+          {
+            "kind": "field",
+            "field": "outdir"
+          }
+        ],
+        "permissions": [
+          "fs.read:input",
+          "fs.read:plugin",
+          "fs.write:output"
+        ],
+        "limits": {
+          "wallClockSeconds": 3600,
+          "memoryMb": 512
+        },
+        "successExitCodes": [
+          0
+        ]
+      }
+    },
+    {
+      "id": "encrypt",
+      "label": "Encrypt",
+      "description": "Put the AES layer back, restoring the original image byte for byte.",
+      "routes": [
+        {
+          "from": "3DS-Decrypted",
+          "to": "3DS"
+        }
+      ],
+      "execution": {
+        "kind": "python",
+        "runtime": {
+          "name": "python",
+          "version": ">=3.10"
+        },
+        "entrypoint": "encrypt.py",
+        "args": [
+          {
+            "kind": "field",
+            "field": "rom_enc"
+          },
+          {
+            "kind": "literal",
+            "value": "--keys"
+          },
+          {
+            "kind": "field",
+            "field": "aes_keys_enc"
+          },
+          {
+            "kind": "literal",
+            "value": "--seeddb"
+          },
+          {
+            "kind": "field",
+            "field": "seeddb_enc"
+          },
+          {
+            "kind": "literal",
+            "value": "-o"
+          },
+          {
+            "kind": "field",
+            "field": "outdir_enc"
+          }
+        ],
+        "permissions": [
+          "fs.read:input",
+          "fs.read:plugin",
+          "fs.write:output"
+        ],
+        "limits": {
+          "wallClockSeconds": 3600,
+          "memoryMb": 512
+        },
+        "successExitCodes": [
+          0
+        ]
+      }
+    }
+  ],
+  "ui": "ui.json"
+}

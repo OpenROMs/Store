@@ -303,12 +303,42 @@ npm run build
 npx wrangler pages deploy dist --project-name openrom-store
 ```
 
+## Manifest versions
+
+`.orplug` manifests are validated against
+[`OpenROMs/manifests`](https://github.com/OpenROMs/manifests). The store accepts
+schema versions 1, 2 and 3:
+
+| Version | Shape | Storefront |
+| --- | --- | --- |
+| 1 | `conversions` only | listed as a legacy conversion plugin |
+| 2 | one `execution` with per-platform `environments` | as before |
+| 3 | one or more `actions`, each with its own `execution`, plus an optional `ui` sidecar | the plugin page lists every action and marks the plugin as a script plugin |
+
+A v3 listing is stored with `schema_version = 3` and its `actions_json`; v2 rows
+default to `schema_version = 2` and no actions, so nothing needs backfilling.
+
 ## Publishing an extension
 
 There is no pull request against this repository for new extensions — metadata is
 created in D1 through the site, and binaries are uploaded to SourceForge.
 
 1. **Package** your extension as `<plugin-id>-<version>.orplug`.
+
+   Keep the staged sources in `stage_<plugin-id>/` and build the archive with the
+   packager, which validates the manifest first:
+
+   ```bash
+   python3 scripts/package_orplug.py stage_<plugin-id> dist/<plugin-id>-<version>.orplug
+   ```
+
+   `scripts/orplug_manifest.py` implements the schema rules offline and, when
+   `jsonschema` is installed and `ORPLUG_SCHEMA_DIR` points at a checkout of
+   `OpenROMs/manifests/schemas`, also validates against the canonical schema. A
+   manifest that names a UI field nobody declares, a button that runs an action
+   nobody defines, or a script entrypoint that is not in the stage directory is
+   refused before an archive exists. `stage_d3dse/` is a complete v3 example:
+   two `actions`, a `ui.json` sidecar with one tab per action.
 2. **Upload** the bundle to SourceForge FRS:
 
    ```bash

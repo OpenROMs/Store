@@ -1,0 +1,144 @@
+{
+  "$schema": "https://raw.githubusercontent.com/OpenROMs/manifests/main/schemas/orplug.v3.schema.json#/$defs/ui",
+  "$comment": "Buttons name actions declared in plugin.json; every `field` argument reads one of these element ids.",
+  "title": "d3DSe",
+  "description": "Decrypt or re-encrypt a 3DS image with your own aes_keys.txt. Nothing is uploaded: the plugin runs locally and writes next to the ROM.",
+  "tabs": [
+    {
+      "id": "decrypt",
+      "label": "Decrypt",
+      "description": "Remove the AES layer so emulators and tools can read the image.",
+      "sections": [
+        {
+          "title": "Input",
+          "elements": [
+            {
+              "type": "filePicker",
+              "id": "rom",
+              "label": "3DS image",
+              "description": "The encrypted .3ds, .cci, .cxi, .app or .cia to decrypt.",
+              "extensions": [
+                ".3ds",
+                ".cci",
+                ".cxi",
+                ".app",
+                ".cia"
+              ],
+              "required": true
+            },
+            {
+              "type": "filePicker",
+              "id": "aes_keys",
+              "label": "aes_keys.txt",
+              "description": "Your own key file. d3DSe ships no keys, so this is required.",
+              "extensions": [
+                ".txt"
+              ],
+              "required": true
+            },
+            {
+              "type": "filePicker",
+              "id": "seeddb",
+              "label": "seeddb.bin (optional)",
+              "description": "Only for seed-encrypted titles from firmware 9.6 onwards.",
+              "extensions": [
+                ".bin"
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Output",
+          "elements": [
+            {
+              "type": "folderPicker",
+              "id": "outdir",
+              "label": "Output folder",
+              "description": "The decrypted image is written here as <name>.decrypted<ext>.",
+              "required": true
+            },
+            {
+              "type": "note",
+              "text": "A missing key is reported with the exact line to add to aes_keys.txt; nothing is written when a run fails."
+            },
+            {
+              "type": "button",
+              "id": "run_decrypt",
+              "label": "Decrypt",
+              "action": "decrypt",
+              "primary": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "encrypt",
+      "label": "Encrypt",
+      "description": "Put the AES layer back, restoring the original image byte for byte.",
+      "sections": [
+        {
+          "title": "Input",
+          "elements": [
+            {
+              "type": "filePicker",
+              "id": "rom_enc",
+              "label": "Decrypted image",
+              "description": "The .3ds, .cci, .cxi, .app or .cia to re-encrypt.",
+              "extensions": [
+                ".3ds",
+                ".cci",
+                ".cxi",
+                ".app",
+                ".cia"
+              ],
+              "required": true
+            },
+            {
+              "type": "filePicker",
+              "id": "aes_keys_enc",
+              "label": "aes_keys.txt",
+              "description": "The same key file you decrypted with.",
+              "extensions": [
+                ".txt"
+              ],
+              "required": true
+            },
+            {
+              "type": "filePicker",
+              "id": "seeddb_enc",
+              "label": "seeddb.bin (optional)",
+              "description": "Only needed for titles that use seed crypto.",
+              "extensions": [
+                ".bin"
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Output",
+          "elements": [
+            {
+              "type": "folderPicker",
+              "id": "outdir_enc",
+              "label": "Output folder",
+              "description": "The encrypted image is written here as <name>.encrypted<ext>.",
+              "required": true
+            },
+            {
+              "type": "note",
+              "text": "d3DSe keeps the crypto method byte when it decrypts, so re-encrypting restores the original bytes without extra options."
+            },
+            {
+              "type": "button",
+              "id": "run_encrypt",
+              "label": "Encrypt",
+              "action": "encrypt",
+              "primary": true
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

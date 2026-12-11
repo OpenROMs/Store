@@ -10,8 +10,14 @@ gets a fixed timestamp — so re-packaging the same staged files yields the same
 SHA-256. That is what makes the checksum recorded in D1 independently
 reproducible by anyone who rebuilds from the same inputs.
 
+The staged manifest is validated first (see `scripts/orplug_manifest.py`), so a
+broken plugin.json or a UI button that names an action nobody declares fails
+before an archive exists. Pass `--skip-validation` only to inspect a broken
+stage, and `--require-binaries` when the native binaries must already be in
+place (they are usually downloaded into `bin/` first).
+
 Usage:
-    python3 scripts/package_orplug.py <stage_dir> <output.orplug>
+    python3 scripts/package_orplug.py <stage_dir> <output.orplug> [options]
 """
 
 from __future__ import annotations
@@ -20,6 +26,9 @@ import hashlib
 import os
 import sys
 import zipfile
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import orplug_manifest
 
 # Fixed timestamp for every entry (1980-01-01, the ZIP epoch) so the output does
 # not depend on when the files were created.
@@ -65,9 +74,24 @@ def build(stage_dir: str, out_path: str) -> str:
 
 
 def main() -> None:
-    if len(sys.argv) != 3:
+    args = [arg for arg in sys.argv[1:] if not arg.startswith("--")]
+    flags = {arg for arg in sys.argv[1:] if arg.startswith("--")}
+    if len(args) != 2:
         sys.exit(__doc__)
-    stage_dir, out_path = sys.argv[1], sys.argv[2]
+    stage_dir, out_path = args
+
+    if "--skip-validation" not in flags:
+        try:
+            notes = orplug_manifest.validate(
+                stage_dir,
+                os.environ.get("ORPLUG_SCHEMA_DIR"),
+                require_binaries="--require-binaries" in flags,
+            )
+        except orplug_manifest.ManifestError as exc:
+            sys.exit(f"refusing to package {stage_dir}: {exc}")
+        for note in notes:
+            print(f"  {note}")
+
     digest = build(stage_dir, out_path)
     size = os.path.getsize(out_path)
     print(f"packaged : {out_path}")

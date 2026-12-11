@@ -28,6 +28,20 @@ export interface PluginRow {
   icon: string | null;
   downloads: number;
   created_at: string;
+  schema_version: number | null;
+  actions_json: string | null;
+}
+
+/**
+ * One action a v3 manifest declares. A v2 plugin has exactly one implicit
+ * action and leaves this empty, which is why the storefront treats "no actions"
+ * as "behave as before" rather than as an error.
+ */
+export interface PluginAction {
+  id: string;
+  label: string;
+  description: string;
+  routes: { from: string; to: string }[];
 }
 
 /** Normalized shape handed to components and the JSON API. */
@@ -50,6 +64,36 @@ export interface Plugin {
   icon: string;
   downloads: number;
   createdAt: string;
+  /** Manifest schema version: 1, 2 or 3. Rows predating 0023 read as 2. */
+  schemaVersion: number;
+  /** Declared actions (v3 only). Empty for every v2 listing. */
+  actions: PluginAction[];
+}
+
+/** Parse `actions_json` into actions, dropping anything that is not well formed. */
+export function parseActions(value: string | null): PluginAction[] {
+  if (!value) return [];
+  try {
+    const parsed = JSON.parse(value);
+    if (!Array.isArray(parsed)) return [];
+    return parsed
+      .filter((item) => item && typeof item.id === 'string')
+      .map((item) => ({
+        id: String(item.id),
+        label: String(item.label ?? item.id),
+        description: String(item.description ?? ''),
+        routes: Array.isArray(item.routes)
+          ? item.routes
+              .filter((route: unknown) => route && typeof route === 'object')
+              .map((route: { from?: unknown; to?: unknown }) => ({
+                from: String(route.from ?? ''),
+                to: String(route.to ?? ''),
+              }))
+          : [],
+      }));
+  } catch {
+    return [];
+  }
 }
 
 function parseJsonArray(value: string | null): string[] {
@@ -82,6 +126,8 @@ export function toPlugin(row: PluginRow): Plugin {
     icon: row.icon ?? 'package',
     downloads: row.downloads ?? 0,
     createdAt: row.created_at,
+    schemaVersion: row.schema_version ?? 2,
+    actions: parseActions(row.actions_json ?? null),
   };
 }
 
@@ -106,7 +152,8 @@ const PLUGIN_COLUMNS = `
   COALESCE(pub.name, p.publisher_name)         AS publisher_name,
   COALESCE(pub.verified, p.publisher_verified) AS publisher_verified,
   p.category, p.description, p.readme_markdown, p.routes_json, p.platforms_json,
-  p.screenshots_json, p.download_url, p.sha256, p.icon, p.downloads, p.created_at
+  p.screenshots_json, p.download_url, p.sha256, p.icon, p.downloads, p.created_at,
+  p.schema_version, p.actions_json
 `;
 
 const PLUGIN_SOURCE = `FROM plugins p LEFT JOIN publishers pub ON pub.id = p.publisher_id`;
