@@ -68,8 +68,9 @@ for a single-execution plugin, or
 [`orplug.v3.schema.json`](https://github.com/OpenROMs/manifests/blob/main/schemas/orplug.v3.schema.json)
 for one with multiple `actions` and a `ui.json` sidecar. See
 [`OpenROMs/manifests`](https://github.com/OpenROMs/manifests) for the schemas, the
-reference docs and examples, and `stage_d3dse/` in this repository for a complete
-v3 example.
+reference docs and examples, and `docs/plugin-examples/d3dse/` in this repository
+for a complete v3 example (manifest and UI only — the code lives in
+[`OpenROMs/d3DSe`](https://github.com/OpenROMs/d3DSe)).
 
 `scripts/package_orplug.py` validates the staged manifest before packaging, so
 run it rather than zipping by hand: it catches a `field` argument that no UI

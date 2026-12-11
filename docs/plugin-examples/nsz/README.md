@@ -65,16 +65,26 @@ before every run.
 The binaries are upstream assets, so they are fetched rather than committed:
 
 ```bash
-./stage_nsz/fetch_binaries.sh          # downloads the five builds, verifies each digest
-python3 scripts/package_orplug.py stage_nsz dist/nsz-5.0.0.orplug
+# from this directory: downloads the five builds, verifies each digest
+./fetch_binaries.sh
+
+# from the repository root
+python3 scripts/package_orplug.py docs/plugin-examples/nsz dist/nsz-5.0.0.orplug
 ```
+
+The fetched binaries land in `bin/`, which is ignored by git — they are never
+committed.
 
 `fetch_binaries.sh` checks every file against the digest pinned in
 `plugin.json`, so a truncated or swapped download never reaches the archive.
+
 The packaged result is byte-identical to the published `nsz-5.0.0.orplug`
-(SHA-256 `47548b10…8da1e112`).
+(SHA-256 `47548b10…8da1e112`) once the licence text is dropped back in as
+`LICENSE.md` — this example ships the manifest, the UI and the fetch script
+only.
 
 ## Licence
 
-MIT — Copyright (c) 2019 Nico Bosshard and Blake Warner. The full text is in
-[LICENSE.md](LICENSE.md). Source: <https://github.com/nicoboss/nsz>
+MIT — Copyright (c) 2019 Nico Bosshard and Blake Warner. The full text is in the
+[upstream licence](https://github.com/nicoboss/nsz/blob/master/LICENSE.md).
+Source: <https://github.com/nicoboss/nsz>

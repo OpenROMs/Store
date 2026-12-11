@@ -9,6 +9,14 @@ drift silently.
 
 Usage:
     python3 scripts/orplug_manifest.py <stage_dir> [--schema-dir DIR]
+                                       [--require-binaries] [--docs-only]
+
+`--docs-only` validates a reference-only example — the manifest and UI sidecar
+are committed, the implementation is hosted in its own repository — so script
+entrypoints and native executables need not be present. It still checks the
+structure, the UI wiring and the canonical schema. Packaging never uses it:
+`package_orplug.py` runs the strict check, because a bundle whose entrypoint is
+missing would install and then fail at run time.
 """
 
 from __future__ import annotations
@@ -158,23 +166,32 @@ def schema_version(manifest: dict[str, Any]) -> int:
 
 
 def validate(
-    stage_dir: str, schema_dir: str | None = None, *, require_binaries: bool = False
+    stage_dir: str,
+    schema_dir: str | None = None,
+    *,
+    require_binaries: bool = False,
+    docs_only: bool = False,
 ) -> list[str]:
     """Validate the staged plugin. Returns human-readable notes, raises on error.
 
     Scripts, the UI sidecar and other source files must be staged. Native
     binaries are only checked when ``require_binaries`` is set, because the
     release assets are downloaded into ``bin/`` just before packaging.
+
+    ``docs_only`` relaxes the file-presence rule for a reference-only example:
+    the manifest still has to be structurally and schema-correct, but its
+    entrypoints and executables live in the plugin's own repository.
     """
     manifest = load_manifest(stage_dir)
     version = schema_version(manifest)
     notes: list[str] = []
 
     _check_common(manifest)
+    require_files = not docs_only
     if version == 3:
-        notes.extend(_check_v3(manifest, stage_dir, require_binaries))
+        notes.extend(_check_v3(manifest, stage_dir, require_binaries, require_files))
     else:
-        notes.extend(_check_legacy(manifest, stage_dir, version, require_binaries))
+        notes.extend(_check_legacy(manifest, stage_dir, version, require_binaries, require_files))
 
     if schema_dir:
         notes.extend(_check_against_schema(manifest, stage_dir, version, schema_dir))
@@ -230,7 +247,13 @@ def _check_args(args: Any, where: str, elements: set[str], *, require_executable
 
 
 def _check_execution(
-    execution: Any, where: str, stage_dir: str, elements: set[str], *, require_binaries: bool
+    execution: Any,
+    where: str,
+    stage_dir: str,
+    elements: set[str],
+    *,
+    require_binaries: bool,
+    require_files: bool = True,
 ) -> str:
     if not isinstance(execution, dict):
         raise ManifestError(f"{where} must be an object")
@@ -250,7 +273,7 @@ def _check_execution(
                 entry["executable"],
                 f"{where}.environments.{key}.executable",
                 stage_dir,
-                required=require_binaries,
+                required=require_binaries and require_files,
             )
         _check_args(execution.get("args"), where, elements, require_executable=True)
         return kind
@@ -259,7 +282,7 @@ def _check_execution(
         module = execution.get("module")
         if not module or not str(module).endswith(".wasm"):
             raise ManifestError(f"{where}.module must name a .wasm file")
-        _check_relative(module, f"{where}.module", stage_dir)
+        _check_relative(module, f"{where}.module", stage_dir, required=require_files)
         _check_args(execution.get("args") or [], where, elements, require_executable=False)
         return kind
 
@@ -271,7 +294,7 @@ def _check_execution(
     suffix = SCRIPT_ENTRYPOINTS[kind]
     if not entrypoint or not str(entrypoint).endswith(suffix):
         raise ManifestError(f"{where}.entrypoint must be a {suffix} file")
-    _check_relative(entrypoint, f"{where}.entrypoint", stage_dir)
+    _check_relative(entrypoint, f"{where}.entrypoint", stage_dir, required=require_files)
     _check_args(execution.get("args") or [], where, elements, require_executable=False)
 
     for permission in execution.get("permissions") or []:
@@ -283,7 +306,9 @@ def _check_execution(
 # -- v3 -------------------------------------------------------------------
 
 
-def _check_v3(manifest: dict[str, Any], stage_dir: str, require_binaries: bool) -> list[str]:
+def _check_v3(
+    manifest: dict[str, Any], stage_dir: str, require_binaries: bool, require_files: bool
+) -> list[str]:
     notes: list[str] = []
     _check_keys(manifest, V3_ROOT_KEYS, "plugin.json")
     elements, actions = _ui_elements_and_actions(manifest, stage_dir)
@@ -316,6 +341,7 @@ def _check_v3(manifest: dict[str, Any], stage_dir: str, require_binaries: bool) 
                     stage_dir,
                     elements,
                     require_binaries=require_binaries,
+                    require_files=require_files,
                 )
             )
         actions = seen
@@ -323,7 +349,12 @@ def _check_v3(manifest: dict[str, Any], stage_dir: str, require_binaries: bool) 
     else:
         kinds.append(
             _check_execution(
-                manifest["execution"], "execution", stage_dir, elements, require_binaries=require_binaries
+                manifest["execution"],
+                "execution",
+                stage_dir,
+                elements,
+                require_binaries=require_binaries,
+                require_files=require_files,
             )
         )
         notes.append("actions: (single default execution)")
@@ -343,7 +374,11 @@ def _check_v3(manifest: dict[str, Any], stage_dir: str, require_binaries: bool) 
 
 
 def _check_legacy(
-    manifest: dict[str, Any], stage_dir: str, version: int, require_binaries: bool
+    manifest: dict[str, Any],
+    stage_dir: str,
+    version: int,
+    require_binaries: bool,
+    require_files: bool,
 ) -> list[str]:
     notes: list[str] = []
     if version >= 2:
@@ -351,7 +386,12 @@ def _check_legacy(
         if not isinstance(execution, dict):
             raise ManifestError("a v2 manifest needs an `execution` object")
         kind = _check_execution(
-            execution, "execution", stage_dir, set(), require_binaries=require_binaries
+            execution,
+            "execution",
+            stage_dir,
+            set(),
+            require_binaries=require_binaries,
+            require_files=require_files,
         )
         notes.append(f"runtime: {kind}")
     else:
@@ -473,7 +513,12 @@ def main() -> None:
     if "--schema-dir" in args:
         schema_dir = args[args.index("--schema-dir") + 1]
     try:
-        notes = validate(stage_dir, schema_dir, require_binaries="--require-binaries" in args)
+        notes = validate(
+            stage_dir,
+            schema_dir,
+            require_binaries="--require-binaries" in args,
+            docs_only="--docs-only" in args,
+        )
     except ManifestError as exc:
         sys.exit(f"invalid: {exc}")
     for note in notes:

@@ -1,5 +1,0 @@
-# Staged z3ds-compress binaries are release artifacts fetched from
-# github.com/OpenROMs/z3ds-compress/releases/tag/v1.0.0, not source. The
-# manifest, README and LICENSE are committed so the bundle contents stay
-# reviewable; the binary payload is not.
-bin/

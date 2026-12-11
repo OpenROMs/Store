@@ -6,11 +6,11 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 const SCRIPT = new URL('../scripts/orplug_manifest.py', import.meta.url).pathname;
-const STAGE = new URL('../stage_d3dse', import.meta.url).pathname;
+const STAGE = new URL('../docs/plugin-examples/d3dse', import.meta.url).pathname;
 
-function check(stage: string): { code: number; out: string; err: string } {
+function check(stage: string, flags: string[] = []): { code: number; out: string; err: string } {
   try {
-    const out = execFileSync('python3', [SCRIPT, stage], { stdio: 'pipe' }).toString();
+    const out = execFileSync('python3', [SCRIPT, stage, ...flags], { stdio: 'pipe' }).toString();
     return { code: 0, out, err: '' };
   } catch (error) {
     const failure = error as { status?: number; stdout?: Buffer; stderr?: Buffer };
@@ -62,11 +62,19 @@ const uiWith = (elements: unknown[], action = 'run'): Record<string, unknown> =>
   ...(action ? {} : {}),
 });
 
-test('the shipped d3dse stage validates', () => {
-  const result = check(STAGE);
+test('the shipped d3dse example validates as a reference-only manifest', () => {
+  const result = check(STAGE, ['--docs-only']);
   assert.equal(result.code, 0, result.err);
   assert.match(result.out, /actions: decrypt, encrypt/);
   assert.match(result.out, /manifest: ok/);
+});
+
+test('a reference-only example is refused without --docs-only', () => {
+  // The d3dse entrypoints live in OpenROMs/d3DSe, so the strict check must
+  // still catch their absence: the flag relaxes the rule, it does not remove it.
+  const result = check(STAGE);
+  assert.equal(result.code, 1);
+  assert.match(result.err, /entrypoint 'decrypt\.py' is not in the staged files/);
 });
 
 test('a v3 manifest whose field no element declares is refused', () => {
@@ -174,12 +182,12 @@ test('an unknown key inside an action is refused', () => {
   }
 });
 
-test('the shipped nsz stage validates once its binaries are fetched', (t) => {
-  // The 53 MB of upstream binaries are fetched by stage_nsz/fetch_binaries.sh,
-  // not committed, so this check only runs where they are present.
-  const stage = new URL('../stage_nsz', import.meta.url).pathname;
+test('the shipped nsz example validates once its binaries are fetched', (t) => {
+  // The 53 MB of upstream binaries are fetched by fetch_binaries.sh, not
+  // committed, so this check only runs where they are present.
+  const stage = new URL('../docs/plugin-examples/nsz', import.meta.url).pathname;
   if (!existsSync(`${stage}/bin/linux/x86_64/nsz`)) {
-    t.skip('stage_nsz/bin is absent; run stage_nsz/fetch_binaries.sh first');
+    t.skip('docs/plugin-examples/nsz/bin is absent; run fetch_binaries.sh first');
     return;
   }
   const result = check(stage);
@@ -187,32 +195,18 @@ test('the shipped nsz stage validates once its binaries are fetched', (t) => {
   assert.match(result.out, /actions: compress, decompress, verify/);
 });
 
-test('the shipped dctool stage validates once its binaries are fetched', (t) => {
-  // dctool and xdelta3 are fetched by stage_dctool/fetch_binaries.sh, not
-  // committed, so this check only runs where they are present.
-  const stage = new URL('../stage_dctool', import.meta.url).pathname;
-  if (!existsSync(`${stage}/bin/linux/x86_64/dctool`)) {
-    t.skip('stage_dctool/bin is absent; run stage_dctool/fetch_binaries.sh first');
-    return;
-  }
-  const result = check(stage);
-  assert.equal(result.code, 0, result.err);
-  assert.match(
-    result.out,
-    /actions: dcp_apply, dcp_build, gdi_extract_ipbin, gdi_info, ipbin_read, ipbin_write/,
-  );
-});
-
 test('the d3dse manifest and UI match the canonical schema when it is available', () => {
   const schemaDir = new URL('../../manifests/schemas', import.meta.url).pathname;
-  const result = check(STAGE);
+  const result = check(STAGE, ['--docs-only']);
   assert.equal(result.code, 0, result.err);
   // The schema check only runs when jsonschema is installed and the schema is
   // present; CI without those still exercises the structural rules above.
   try {
-    const out = execFileSync('python3', [SCRIPT, STAGE, '--schema-dir', schemaDir], {
-      stdio: 'pipe',
-    }).toString();
+    const out = execFileSync(
+      'python3',
+      [SCRIPT, STAGE, '--docs-only', '--schema-dir', schemaDir],
+      { stdio: 'pipe' },
+    ).toString();
     assert.match(out, /orplug\.v3\.schema\.json/);
   } catch (error) {
     const err = String((error as { stderr?: Buffer }).stderr ?? '');

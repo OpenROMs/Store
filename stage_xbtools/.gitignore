@@ -1,5 +1,0 @@
-# Staged plugin binaries are build inputs fetched from the v1.0.0 release
-# (github.com/OpenROMs/xbtools/releases), not source. The manifest, README and
-# LICENSE are committed so the bundle contents stay reviewable; the binary
-# payload is not.
-bin/

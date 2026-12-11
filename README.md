@@ -337,10 +337,15 @@ created in D1 through the site, and binaries are uploaded to SourceForge.
    `OpenROMs/manifests/schemas`, also validates against the canonical schema. A
    manifest that names a UI field nobody declares, a button that runs an action
    nobody defines, or a script entrypoint that is not in the stage directory is
-   refused before an archive exists. `stage_d3dse/` is a complete v3 example:
-   two `actions`, a `ui.json` sidecar with one tab per action. `stage_nsz/` shows
-   the multi-platform `process` shape, where upstream binaries are fetched (and
-   digest-checked) by `stage_nsz/fetch_binaries.sh` rather than committed.
+   refused before an archive exists. `docs/plugin-examples/d3dse/` is a complete
+   v3 example: two `actions`, a `ui.json` sidecar with one tab per action. It is
+   manifest-only — the implementation lives in
+   [`OpenROMs/d3DSe`](https://github.com/OpenROMs/d3DSe), so validate it with
+   `--docs-only`, which checks the structure and the schema without requiring
+   the entrypoints to be present. `docs/plugin-examples/nsz/` shows the
+   multi-platform `process` shape, where upstream binaries are fetched (and
+   digest-checked) by `docs/plugin-examples/nsz/fetch_binaries.sh` rather than
+   committed.
 2. **Upload** the bundle to SourceForge FRS, under `<publisher>/<plugin>/<version>/`:
 
    ```bash

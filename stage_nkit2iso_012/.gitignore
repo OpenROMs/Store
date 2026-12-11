@@ -1,5 +1,0 @@
-# Staged plugin binaries are build outputs, not source: they are the upstream
-# OpenROMs/nkit2iso v0.1.2 release assets, unmodified. The manifest, README,
-# LICENSE and this file are committed so the bundle contents stay reviewable;
-# the binary payload is not.
-bin/

@@ -12,13 +12,14 @@ public/images/previews/
 sf_probe_healthcheck.txt
 temp_healthcheck.txt
 
-# Dreamcast Toolkit ships dctool and xdelta3 binaries. They are fetched, not
-# committed; run stage_dctool/fetch_binaries.sh before packaging.
-stage_dctool/bin/
+# Local staging folders. A `stage_<plugin-id>/` working directory is where a
+# bundle is assembled before packaging; it holds fetched binaries and is never
+# committed. Anchored to the repository root so a nested folder is not caught by
+# accident.
+/stage_*/
 
-# NSZ ships upstream's prebuilt CLI binaries (~53 MB). They are fetched, not
-# committed; run stage_nsz/fetch_binaries.sh before packaging.
-stage_nsz/bin/
+# Binaries fetched into the committed examples by their fetch_binaries.sh.
+/docs/plugin-examples/*/bin/
 
 # Local tooling / build artifacts
 node_modules/
@@ -31,7 +32,3 @@ node_modules/
 # Astro build output
 dist/
 .astro/
-
-# Local .orskin authoring staging (packages are published to SourceForge, not committed)
-stage_skin/
-stage_skin_v2/
