@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { toPlugin, parseActions, type PluginRow } from '../src/lib/db.ts';
+import { toPlugin, parseActions, listPlugins, getPlugin, type PluginRow } from '../src/lib/db.ts';
+import { fakeD1 } from './helpers/fake-d1.ts';
 
 function row(overrides: Partial<PluginRow> = {}): PluginRow {
   return {
@@ -69,4 +70,26 @@ test('an action without an id is dropped', () => {
   const actions = parseActions(JSON.stringify([{ label: 'Nope' }, { id: 'ok' }]));
   assert.equal(actions.length, 1);
   assert.equal(actions[0].id, 'ok');
+});
+
+test('a database that has not run 0023 still lists plugins', async () => {
+  const { db, calls } = fakeD1((sql) => {
+    if (sql.includes('p.schema_version')) {
+      throw new Error('D1_ERROR: no such column: p.schema_version');
+    }
+    return { results: [row({ schema_version: null, actions_json: null })] };
+  });
+
+  const plugins = await listPlugins(db);
+  assert.equal(plugins.length, 1);
+  assert.equal(plugins[0].schemaVersion, 2, 'the row reads as a v2 plugin');
+  assert.equal(calls.length, 2, 'the query is retried without the new columns');
+  assert.ok(!calls[1].sql.includes('p.actions_json'));
+});
+
+test('a failure that is not a missing column is not swallowed', async () => {
+  const { db } = fakeD1(() => {
+    throw new Error('D1_ERROR: network unavailable');
+  });
+  await assert.rejects(() => getPlugin(db, 'd3dse'), /network unavailable/);
 });

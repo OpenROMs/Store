@@ -146,6 +146,11 @@ export function getDB(locals: App.Locals): D1Database {
  * Columns every plugin query selects. Publisher name and verification come from the
  * `publishers` row when the plugin is linked (`publisher_id`); otherwise the
  * denormalized values on the plugin row are used, so legacy rows still render.
+ *
+ * `schema_version` and `actions_json` arrived in migration 0023. Deploying this
+ * code before that migration has run must not take the storefront down, so a
+ * query that hits a missing column is retried without the two new columns —
+ * every row then reads as a v2 plugin, which is what it is.
  */
 const PLUGIN_COLUMNS = `
   p.id, p.name, p.version, p.min_core_version, p.publisher_id,
@@ -156,13 +161,52 @@ const PLUGIN_COLUMNS = `
   p.schema_version, p.actions_json
 `;
 
+const PLUGIN_COLUMNS_PRE_0023 = `
+  p.id, p.name, p.version, p.min_core_version, p.publisher_id,
+  COALESCE(pub.name, p.publisher_name)         AS publisher_name,
+  COALESCE(pub.verified, p.publisher_verified) AS publisher_verified,
+  p.category, p.description, p.readme_markdown, p.routes_json, p.platforms_json,
+  p.screenshots_json, p.download_url, p.sha256, p.icon, p.downloads, p.created_at
+`;
+
 const PLUGIN_SOURCE = `FROM plugins p LEFT JOIN publishers pub ON pub.id = p.publisher_id`;
 
+/** D1 reports a missing column with "no such column"; anything else must surface. */
+function isMissingColumn(error: unknown): boolean {
+  const message = error instanceof Error ? error.message : String(error);
+  return /no such column/i.test(message);
+}
+
+async function queryRows<T>(
+  db: D1Database,
+  tail: string,
+  bindings: unknown[],
+  shape: 'all' | 'first',
+): Promise<T[]> {
+  const run = async (columns: string) => {
+    const statement = db
+      .prepare(`SELECT ${columns} ${PLUGIN_SOURCE} ${tail}`);
+    const bound = bindings.length > 0 ? statement.bind(...bindings) : statement;
+    return shape === 'first'
+      ? [await bound.first<T>()].filter((row): row is T => row !== null)
+      : ((await bound.all<T>()).results ?? []);
+  };
+  try {
+    return await run(PLUGIN_COLUMNS);
+  } catch (error) {
+    if (!isMissingColumn(error)) throw error;
+    return run(PLUGIN_COLUMNS_PRE_0023);
+  }
+}
+
 export async function listPlugins(db: D1Database): Promise<Plugin[]> {
-  const { results } = await db
-    .prepare(`SELECT ${PLUGIN_COLUMNS} ${PLUGIN_SOURCE} ORDER BY p.downloads DESC, p.name ASC`)
-    .all<PluginRow>();
-  return (results ?? []).map(toPlugin);
+  const rows = await queryRows<PluginRow>(
+    db,
+    'ORDER BY p.downloads DESC, p.name ASC',
+    [],
+    'all',
+  );
+  return rows.map(toPlugin);
 }
 
 /**
@@ -173,25 +217,21 @@ export async function listPlugins(db: D1Database): Promise<Plugin[]> {
  */
 export async function searchPlugins(db: D1Database, query: string): Promise<Plugin[]> {
   const term = `%${query.toLowerCase()}%`;
-  const { results } = await db
-    .prepare(
-      `SELECT ${PLUGIN_COLUMNS} ${PLUGIN_SOURCE}
-        WHERE LOWER(p.name) LIKE ?1
-           OR LOWER(COALESCE(p.description, '')) LIKE ?1
-           OR LOWER(p.category) LIKE ?1
-        ORDER BY p.downloads DESC, p.name ASC`,
-    )
-    .bind(term)
-    .all<PluginRow>();
-  return (results ?? []).map(toPlugin);
+  const rows = await queryRows<PluginRow>(
+    db,
+    `WHERE LOWER(p.name) LIKE ?1
+        OR LOWER(COALESCE(p.description, '')) LIKE ?1
+        OR LOWER(p.category) LIKE ?1
+     ORDER BY p.downloads DESC, p.name ASC`,
+    [term],
+    'all',
+  );
+  return rows.map(toPlugin);
 }
 
 export async function getPlugin(db: D1Database, id: string): Promise<Plugin | null> {
-  const row = await db
-    .prepare(`SELECT ${PLUGIN_COLUMNS} ${PLUGIN_SOURCE} WHERE p.id = ?`)
-    .bind(id)
-    .first<PluginRow>();
-  return row ? toPlugin(row) : null;
+  const rows = await queryRows<PluginRow>(db, 'WHERE p.id = ?', [id], 'first');
+  return rows.length > 0 ? toPlugin(rows[0]) : null;
 }
 
 /**
@@ -205,14 +245,13 @@ export async function listPluginsByPublisher(
   publisherId: string,
   publisherName: string,
 ): Promise<Plugin[]> {
-  const { results } = await db
-    .prepare(
-      `SELECT ${PLUGIN_COLUMNS} ${PLUGIN_SOURCE} WHERE ${PUBLISHER_MATCH}
-       ORDER BY p.downloads DESC, p.name ASC`,
-    )
-    .bind(publisherId, publisherName)
-    .all<PluginRow>();
-  return (results ?? []).map(toPlugin);
+  const rows = await queryRows<PluginRow>(
+    db,
+    `WHERE ${PUBLISHER_MATCH} ORDER BY p.downloads DESC, p.name ASC`,
+    [publisherId, publisherName],
+    'all',
+  );
+  return rows.map(toPlugin);
 }
 
 export interface PublisherStats {
