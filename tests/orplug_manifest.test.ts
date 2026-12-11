@@ -187,6 +187,22 @@ test('the shipped nsz stage validates once its binaries are fetched', (t) => {
   assert.match(result.out, /actions: compress, decompress, verify/);
 });
 
+test('the shipped dctool stage validates once its binaries are fetched', (t) => {
+  // dctool and xdelta3 are fetched by stage_dctool/fetch_binaries.sh, not
+  // committed, so this check only runs where they are present.
+  const stage = new URL('../stage_dctool', import.meta.url).pathname;
+  if (!existsSync(`${stage}/bin/linux/x86_64/dctool`)) {
+    t.skip('stage_dctool/bin is absent; run stage_dctool/fetch_binaries.sh first');
+    return;
+  }
+  const result = check(stage);
+  assert.equal(result.code, 0, result.err);
+  assert.match(
+    result.out,
+    /actions: dcp_apply, dcp_build, gdi_extract_ipbin, gdi_info, ipbin_read, ipbin_write/,
+  );
+});
+
 test('the d3dse manifest and UI match the canonical schema when it is available', () => {
   const schemaDir = new URL('../../manifests/schemas', import.meta.url).pathname;
   const result = check(STAGE);

@@ -1,0 +1,334 @@
+{
+  "$schema": "https://raw.githubusercontent.com/OpenROMs/manifests/main/schemas/orplug.v3.schema.json#/$defs/ui",
+  "$comment": "Every field referenced by plugin.json is declared here. Empty text fields are ignored by dctool, so untouched fields keep their original values.",
+  "title": "Dreamcast Toolkit",
+  "description": "IP.BIN editor, GDI inspector, and Universal Dreamcast Patcher v2.1.7 (.dcp) builder/applier. Everything runs locally.",
+  "tabs": [
+    {
+      "id": "ipbin",
+      "label": "IP.BIN",
+      "description": "Read or edit the Dreamcast boot sector.",
+      "sections": [
+        {
+          "title": "Read",
+          "elements": [
+            {
+              "type": "filePicker",
+              "id": "ipbin_read_file",
+              "label": "IP.BIN",
+              "description": "The 2048-byte boot sector to decode.",
+              "extensions": [
+                ".BIN",
+                ".bin"
+              ],
+              "required": true
+            },
+            {
+              "type": "button",
+              "id": "run_ipbin_read",
+              "label": "Read fields",
+              "action": "ipbin_read",
+              "primary": true
+            },
+            {
+              "type": "note",
+              "text": "The decoded JSON is written to the run log."
+            }
+          ]
+        },
+        {
+          "title": "Write",
+          "elements": [
+            {
+              "type": "filePicker",
+              "id": "ipbin_in",
+              "label": "Source IP.BIN",
+              "description": "The boot sector to modify. It is never overwritten.",
+              "extensions": [
+                ".BIN",
+                ".bin"
+              ],
+              "required": true
+            },
+            {
+              "type": "filePicker",
+              "id": "ipbin_out",
+              "label": "Output IP.BIN",
+              "description": "Where to write the modified 2048-byte boot sector.",
+              "extensions": [
+                ".BIN",
+                ".bin"
+              ],
+              "mode": "save",
+              "required": true
+            },
+            {
+              "type": "textField",
+              "id": "product_name",
+              "label": "Product name",
+              "description": "Up to 16 Latin-1 characters. Leave empty to keep the current value."
+            },
+            {
+              "type": "textField",
+              "id": "product_number",
+              "label": "Product number",
+              "description": "Up to 10 ASCII characters, e.g. T-12345N."
+            },
+            {
+              "type": "textField",
+              "id": "product_version",
+              "label": "Product version",
+              "description": "Up to 6 ASCII characters, e.g. V1.000."
+            },
+            {
+              "type": "textField",
+              "id": "release_date",
+              "label": "Release date",
+              "description": "8 ASCII characters, usually YYYYMMDD."
+            },
+            {
+              "type": "textField",
+              "id": "boot_filename",
+              "label": "Boot filename",
+              "description": "Up to 8 ASCII characters, usually 1ST_READ."
+            },
+            {
+              "type": "dropdown",
+              "id": "region",
+              "label": "Region",
+              "description": "keep leaves the current region byte alone.",
+              "options": [
+                {
+                  "value": "keep",
+                  "label": "Keep current"
+                },
+                {
+                  "value": "J",
+                  "label": "Japan"
+                },
+                {
+                  "value": "U",
+                  "label": "USA"
+                },
+                {
+                  "value": "E",
+                  "label": "Europe"
+                },
+                {
+                  "value": "JUE",
+                  "label": "Region-free (J+U+E)"
+                }
+              ],
+              "default": "keep"
+            },
+            {
+              "type": "dropdown",
+              "id": "vga",
+              "label": "VGA flag",
+              "description": "keep preserves the peripheral flags. On sets bit 4.",
+              "options": [
+                {
+                  "value": "keep",
+                  "label": "Keep current"
+                },
+                {
+                  "value": "on",
+                  "label": "Enable VGA"
+                },
+                {
+                  "value": "off",
+                  "label": "Disable VGA"
+                }
+              ],
+              "default": "keep"
+            },
+            {
+              "type": "button",
+              "id": "run_ipbin_write",
+              "label": "Write IP.BIN",
+              "action": "ipbin_write",
+              "primary": true
+            },
+            {
+              "type": "note",
+              "text": "dctool pads each field with spaces to its fixed width and reports the result as JSON."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "gdi",
+      "label": "GDI",
+      "description": "Inspect a GDI track table or pull out its boot sector.",
+      "sections": [
+        {
+          "title": "Inspect",
+          "elements": [
+            {
+              "type": "filePicker",
+              "id": "gdi_file",
+              "label": "GDI file",
+              "description": "The .gdi descriptor. Track files are read relative to it.",
+              "extensions": [
+                ".gdi"
+              ],
+              "required": true
+            },
+            {
+              "type": "filePicker",
+              "id": "gdi_out",
+              "label": "Track JSON",
+              "description": "Where to write the parsed track table.",
+              "extensions": [
+                ".json"
+              ],
+              "mode": "save",
+              "required": true
+            },
+            {
+              "type": "button",
+              "id": "run_gdi_info",
+              "label": "Inspect tracks",
+              "action": "gdi_info",
+              "primary": true
+            }
+          ]
+        },
+        {
+          "title": "Extract IP.BIN",
+          "elements": [
+            {
+              "type": "filePicker",
+              "id": "gdi_in",
+              "label": "GDI file",
+              "description": "The disc whose high-density data track holds IP.BIN.",
+              "extensions": [
+                ".gdi"
+              ],
+              "required": true
+            },
+            {
+              "type": "filePicker",
+              "id": "ipbin_extract_out",
+              "label": "Output IP.BIN",
+              "description": "The extracted 2048-byte boot sector.",
+              "extensions": [
+                ".BIN",
+                ".bin"
+              ],
+              "mode": "save",
+              "required": true
+            },
+            {
+              "type": "button",
+              "id": "run_gdi_extract",
+              "label": "Extract IP.BIN",
+              "action": "gdi_extract_ipbin",
+              "primary": true
+            },
+            {
+              "type": "note",
+              "text": "High-density data tracks (LBA >= 45000) are preferred. 2352-byte sectors are read from offset 16."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dcp_build",
+      "label": "Build DCP",
+      "description": "Create a patch from an original and a modified disc tree.",
+      "sections": [
+        {
+          "title": "Disc trees",
+          "elements": [
+            {
+              "type": "folderPicker",
+              "id": "original_dir",
+              "label": "Original disc folder",
+              "description": "The untouched GDI tree, including track files.",
+              "required": true
+            },
+            {
+              "type": "folderPicker",
+              "id": "modified_dir",
+              "label": "Modified disc folder",
+              "description": "The edited tree with the same layout.",
+              "required": true
+            },
+            {
+              "type": "filePicker",
+              "id": "dcp_out",
+              "label": "Output DCP",
+              "description": "The .dcp patch to create.",
+              "extensions": [
+                ".dcp"
+              ],
+              "mode": "save",
+              "required": true
+            },
+            {
+              "type": "button",
+              "id": "run_dcp_build",
+              "label": "Build DCP",
+              "action": "dcp_build",
+              "primary": true
+            },
+            {
+              "type": "note",
+              "text": "Changed files become xdelta3 deltas; new files and bootsector/IP.BIN are stored whole. The bundled xdelta3 is found beside dctool, so no extra setup is needed."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dcp_apply",
+      "label": "Apply DCP",
+      "description": "Apply a patch into a new, separate disc tree.",
+      "sections": [
+        {
+          "title": "Patch",
+          "elements": [
+            {
+              "type": "filePicker",
+              "id": "dcp_in",
+              "label": "DCP patch",
+              "description": "A Universal Dreamcast Patcher v2.1.7 .dcp file.",
+              "extensions": [
+                ".dcp"
+              ],
+              "required": true
+            },
+            {
+              "type": "folderPicker",
+              "id": "disc_dir",
+              "label": "Source disc folder",
+              "description": "The original GDI tree the patch targets.",
+              "required": true
+            },
+            {
+              "type": "folderPicker",
+              "id": "output_dir",
+              "label": "Output disc folder",
+              "description": "A new folder outside the source tree. It is created if needed.",
+              "required": true
+            },
+            {
+              "type": "button",
+              "id": "run_dcp_apply",
+              "label": "Apply DCP",
+              "action": "dcp_apply",
+              "primary": true
+            },
+            {
+              "type": "note",
+              "text": "Nothing is written when a checksum, xdelta3 delta, or path safety check fails. The source disc is never modified."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
