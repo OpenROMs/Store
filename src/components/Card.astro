@@ -22,7 +22,7 @@ const search = [
   .toLowerCase();
 
 const published = Boolean(plugin.sha256);
-const cli = `openrom-core --install-plugin ${plugin.id}`;
+const cli = `openrom --install-plugin ${plugin.id}`;
 
 const theme = isTheme(plugin.category);
 const swatches = theme ? themeSwatches(plugin.routes) : [];

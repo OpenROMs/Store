@@ -150,7 +150,7 @@ Cloudflare Pages rebuilds and redeploys the storefront.
 Once recorded, your extension can be installed with:
 
 ```bash
-openrom-core --install-plugin <plugin-id>
+openrom --install-plugin <plugin-id>
 ```
 
 ## How your extension reaches the storefront
