@@ -65,16 +65,19 @@ const uiWith = (elements: unknown[], action = 'run'): Record<string, unknown> =>
 test('the shipped d3dse example validates as a reference-only manifest', () => {
   const result = check(STAGE, ['--docs-only']);
   assert.equal(result.code, 0, result.err);
-  assert.match(result.out, /actions: decrypt, encrypt/);
+  assert.match(
+    result.out,
+    /actions: bundle_azahar, cci_to_cia, cia_to_cci, decrypt, encrypt, extract, info, rebuild, trim/,
+  );
   assert.match(result.out, /manifest: ok/);
 });
 
 test('a reference-only example is refused without --docs-only', () => {
-  // The d3dse entrypoints live in OpenROMs/d3DSe, so the strict check must
-  // still catch their absence: the flag relaxes the rule, it does not remove it.
+  // The d3dse entrypoint lives in OpenROMs/d3DSe, so the strict check must
+  // still catch its absence: the flag relaxes the rule, it does not remove it.
   const result = check(STAGE);
   assert.equal(result.code, 1);
-  assert.match(result.err, /entrypoint 'decrypt\.py' is not in the staged files/);
+  assert.match(result.err, /entrypoint 'd3dse\.py' is not in the staged files/);
 });
 
 test('a v3 manifest whose field no element declares is refused', () => {

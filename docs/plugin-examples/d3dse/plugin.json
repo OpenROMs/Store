@@ -3,9 +3,9 @@
   "schemaVersion": 3,
   "id": "d3dse",
   "name": "d3DSe",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "minCoreVersion": "4.3.0",
-  "description": "Decrypt or re-encrypt Nintendo 3DS images (.3ds, .cci, .cxi, .cia) with the aes_keys.txt you supply. No keys are bundled.",
+  "description": "The all-in-one Nintendo 3DS toolkit: decrypt, convert .cia <-> .cci, trim, bundle for Azahar, extract and rebuild ExeFS/RomFS, and inspect titles, with the aes_keys.txt you supply. No keys are bundled.",
   "publisher": {
     "id": "m5dev",
     "name": "M5 Dev",
@@ -32,6 +32,21 @@
       "ext": ".cia",
       "format": "CIA",
       "platform": "Nintendo 3DS"
+    },
+    {
+      "ext": ".bcci",
+      "format": "BCCI",
+      "platform": "Nintendo 3DS"
+    },
+    {
+      "ext": ".bcxi",
+      "format": "BCXI",
+      "platform": "Nintendo 3DS"
+    },
+    {
+      "ext": ".bcia",
+      "format": "BCIA",
+      "platform": "Nintendo 3DS"
     }
   ],
   "actions": [
@@ -51,8 +66,12 @@
           "name": "python",
           "version": ">=3.10"
         },
-        "entrypoint": "decrypt.py",
+        "entrypoint": "d3dse.py",
         "args": [
+          {
+            "kind": "literal",
+            "value": "decrypt"
+          },
           {
             "kind": "field",
             "field": "rom"
@@ -112,8 +131,12 @@
           "name": "python",
           "version": ">=3.10"
         },
-        "entrypoint": "encrypt.py",
+        "entrypoint": "d3dse.py",
         "args": [
+          {
+            "kind": "literal",
+            "value": "encrypt"
+          },
           {
             "kind": "field",
             "field": "rom_enc"
@@ -141,6 +164,347 @@
           {
             "kind": "field",
             "field": "outdir_enc"
+          }
+        ],
+        "permissions": [
+          "fs.read:input",
+          "fs.read:plugin",
+          "fs.write:output"
+        ],
+        "limits": {
+          "wallClockSeconds": 3600,
+          "memoryMb": 512
+        },
+        "successExitCodes": [
+          0
+        ]
+      }
+    },
+    {
+      "id": "cia_to_cci",
+      "label": "CIA to CCI",
+      "description": "Repack an installable .cia as a .cci/.3ds cartridge image.",
+      "routes": [
+        {
+          "from": "CIA",
+          "to": "3DS"
+        }
+      ],
+      "execution": {
+        "kind": "python",
+        "runtime": {
+          "name": "python",
+          "version": ">=3.10"
+        },
+        "entrypoint": "d3dse.py",
+        "args": [
+          {
+            "kind": "literal",
+            "value": "cia-to-cci"
+          },
+          {
+            "kind": "field",
+            "field": "cia"
+          },
+          {
+            "kind": "literal",
+            "value": "--keys"
+          },
+          {
+            "kind": "field",
+            "field": "aes_keys_cci"
+          },
+          {
+            "kind": "literal",
+            "value": "-o"
+          },
+          {
+            "kind": "field",
+            "field": "out_cci"
+          }
+        ],
+        "permissions": [
+          "fs.read:input",
+          "fs.read:plugin",
+          "fs.write:output"
+        ],
+        "limits": {
+          "wallClockSeconds": 3600,
+          "memoryMb": 512
+        },
+        "successExitCodes": [
+          0
+        ]
+      }
+    },
+    {
+      "id": "cci_to_cia",
+      "label": "CCI to CIA",
+      "description": "Repack a cartridge image as an installable .cia.",
+      "routes": [
+        {
+          "from": "3DS",
+          "to": "CIA"
+        }
+      ],
+      "execution": {
+        "kind": "python",
+        "runtime": {
+          "name": "python",
+          "version": ">=3.10"
+        },
+        "entrypoint": "d3dse.py",
+        "args": [
+          {
+            "kind": "literal",
+            "value": "cci-to-cia"
+          },
+          {
+            "kind": "field",
+            "field": "cart"
+          },
+          {
+            "kind": "literal",
+            "value": "--keys"
+          },
+          {
+            "kind": "field",
+            "field": "aes_keys_c2c"
+          },
+          {
+            "kind": "literal",
+            "value": "-o"
+          },
+          {
+            "kind": "field",
+            "field": "out_cia"
+          }
+        ],
+        "permissions": [
+          "fs.read:input",
+          "fs.read:plugin",
+          "fs.write:output"
+        ],
+        "limits": {
+          "wallClockSeconds": 3600,
+          "memoryMb": 512
+        },
+        "successExitCodes": [
+          0
+        ]
+      }
+    },
+    {
+      "id": "trim",
+      "label": "Trim",
+      "description": "Drop the trailing 0xFF cart padding a dump carries.",
+      "routes": [
+        {
+          "from": "3DS",
+          "to": "3DS-Trimmed"
+        }
+      ],
+      "execution": {
+        "kind": "python",
+        "runtime": {
+          "name": "python",
+          "version": ">=3.10"
+        },
+        "entrypoint": "d3dse.py",
+        "args": [
+          {
+            "kind": "literal",
+            "value": "trim"
+          },
+          {
+            "kind": "field",
+            "field": "cart_trim"
+          },
+          {
+            "kind": "literal",
+            "value": "-o"
+          },
+          {
+            "kind": "field",
+            "field": "out_trimmed"
+          }
+        ],
+        "permissions": [
+          "fs.read:input",
+          "fs.read:plugin",
+          "fs.write:output"
+        ],
+        "limits": {
+          "wallClockSeconds": 3600,
+          "memoryMb": 512
+        },
+        "successExitCodes": [
+          0
+        ]
+      }
+    },
+    {
+      "id": "bundle_azahar",
+      "label": "Bundle for Azahar",
+      "description": "Pack a game, its update and its DLC into one Azahar bundle.",
+      "routes": [
+        {
+          "from": "3DS",
+          "to": "BCCI"
+        }
+      ],
+      "execution": {
+        "kind": "python",
+        "runtime": {
+          "name": "python",
+          "version": ">=3.10"
+        },
+        "entrypoint": "d3dse.py",
+        "args": [
+          {
+            "kind": "literal",
+            "value": "bundle"
+          },
+          {
+            "kind": "field",
+            "field": "base"
+          },
+          {
+            "kind": "field",
+            "field": "update"
+          },
+          {
+            "kind": "field",
+            "field": "dlc"
+          },
+          {
+            "kind": "literal",
+            "value": "-o"
+          },
+          {
+            "kind": "field",
+            "field": "out_bundle"
+          }
+        ],
+        "permissions": [
+          "fs.read:input",
+          "fs.read:plugin",
+          "fs.write:output"
+        ],
+        "limits": {
+          "wallClockSeconds": 3600,
+          "memoryMb": 512
+        },
+        "successExitCodes": [
+          0
+        ]
+      }
+    },
+    {
+      "id": "extract",
+      "label": "Extract",
+      "description": "Unpack ExeFS and RomFS into an editable directory tree.",
+      "execution": {
+        "kind": "python",
+        "runtime": {
+          "name": "python",
+          "version": ">=3.10"
+        },
+        "entrypoint": "d3dse.py",
+        "args": [
+          {
+            "kind": "literal",
+            "value": "extract"
+          },
+          {
+            "kind": "field",
+            "field": "cart_extract"
+          },
+          {
+            "kind": "literal",
+            "value": "-o"
+          },
+          {
+            "kind": "field",
+            "field": "parts_dir"
+          }
+        ],
+        "permissions": [
+          "fs.read:input",
+          "fs.read:plugin",
+          "fs.write:output"
+        ],
+        "limits": {
+          "wallClockSeconds": 3600,
+          "memoryMb": 512
+        },
+        "successExitCodes": [
+          0
+        ]
+      }
+    },
+    {
+      "id": "rebuild",
+      "label": "Rebuild",
+      "description": "Pack an extracted tree back into a hash-correct image.",
+      "execution": {
+        "kind": "python",
+        "runtime": {
+          "name": "python",
+          "version": ">=3.10"
+        },
+        "entrypoint": "d3dse.py",
+        "args": [
+          {
+            "kind": "literal",
+            "value": "rebuild"
+          },
+          {
+            "kind": "field",
+            "field": "parts_in"
+          },
+          {
+            "kind": "literal",
+            "value": "-o"
+          },
+          {
+            "kind": "field",
+            "field": "out_rebuilt"
+          }
+        ],
+        "permissions": [
+          "fs.read:input",
+          "fs.read:plugin",
+          "fs.write:output"
+        ],
+        "limits": {
+          "wallClockSeconds": 3600,
+          "memoryMb": 512
+        },
+        "successExitCodes": [
+          0
+        ]
+      }
+    },
+    {
+      "id": "info",
+      "label": "Inspect",
+      "description": "Describe an image: title, publisher, crypto, partitions and contents.",
+      "execution": {
+        "kind": "python",
+        "runtime": {
+          "name": "python",
+          "version": ">=3.10"
+        },
+        "entrypoint": "d3dse.py",
+        "args": [
+          {
+            "kind": "literal",
+            "value": "info"
+          },
+          {
+            "kind": "field",
+            "field": "inspect"
           }
         ],
         "permissions": [

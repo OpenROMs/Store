@@ -2,7 +2,7 @@
   "$schema": "https://raw.githubusercontent.com/OpenROMs/manifests/main/schemas/orplug.v3.schema.json#/$defs/ui",
   "$comment": "Buttons name actions declared in plugin.json; every `field` argument reads one of these element ids.",
   "title": "d3DSe",
-  "description": "Decrypt or re-encrypt a 3DS image with your own aes_keys.txt. Nothing is uploaded: the plugin runs locally and writes next to the ROM.",
+  "description": "The all-in-one 3DS toolkit: decrypt and encrypt, convert .cia <-> .cci, trim, bundle for Azahar, extract and rebuild, and inspect. Nothing is uploaded: the plugin runs locally with your own aes_keys.txt.",
   "tabs": [
     {
       "id": "decrypt",
@@ -40,7 +40,7 @@
               "type": "filePicker",
               "id": "seeddb",
               "label": "seeddb.bin (optional)",
-              "description": "Only for seed-encrypted titles from firmware 9.6 onwards.",
+              "description": "Needed only for seed-encrypted titles (firmware 9.6+).",
               "extensions": [
                 ".bin"
               ]
@@ -54,7 +54,7 @@
               "type": "folderPicker",
               "id": "outdir",
               "label": "Output folder",
-              "description": "The decrypted image is written here as <name>.decrypted<ext>.",
+              "description": "Where the decrypted image is written.",
               "required": true
             },
             {
@@ -65,6 +65,7 @@
               "type": "button",
               "id": "run_decrypt",
               "label": "Decrypt",
+              "description": "Decrypt",
               "action": "decrypt",
               "primary": true
             }
@@ -84,7 +85,7 @@
               "type": "filePicker",
               "id": "rom_enc",
               "label": "Decrypted image",
-              "description": "The .3ds, .cci, .cxi, .app or .cia to re-encrypt.",
+              "description": "The decrypted image to re-encrypt.",
               "extensions": [
                 ".3ds",
                 ".cci",
@@ -98,7 +99,7 @@
               "type": "filePicker",
               "id": "aes_keys_enc",
               "label": "aes_keys.txt",
-              "description": "The same key file you decrypted with.",
+              "description": "Your own key file. d3DSe ships no keys, so this is required.",
               "extensions": [
                 ".txt"
               ],
@@ -108,7 +109,7 @@
               "type": "filePicker",
               "id": "seeddb_enc",
               "label": "seeddb.bin (optional)",
-              "description": "Only needed for titles that use seed crypto.",
+              "description": "Needed only for seed-encrypted titles.",
               "extensions": [
                 ".bin"
               ]
@@ -122,7 +123,7 @@
               "type": "folderPicker",
               "id": "outdir_enc",
               "label": "Output folder",
-              "description": "The encrypted image is written here as <name>.encrypted<ext>.",
+              "description": "Where the encrypted image is written.",
               "required": true
             },
             {
@@ -133,7 +134,393 @@
               "type": "button",
               "id": "run_encrypt",
               "label": "Encrypt",
+              "description": "Encrypt",
               "action": "encrypt",
+              "primary": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cia_to_cci",
+      "label": "CIA to CCI",
+      "description": "Turn an installable .cia into a cartridge image.",
+      "sections": [
+        {
+          "title": "Input",
+          "elements": [
+            {
+              "type": "filePicker",
+              "id": "cia",
+              "label": ".cia",
+              "description": "The installable package to repack.",
+              "extensions": [
+                ".cia"
+              ],
+              "required": true
+            },
+            {
+              "type": "filePicker",
+              "id": "aes_keys_cci",
+              "label": "aes_keys.txt",
+              "description": "Needs slot0x3DKeyX to unwrap the ticket's title key.",
+              "extensions": [
+                ".txt"
+              ],
+              "required": true
+            }
+          ]
+        },
+        {
+          "title": "Output",
+          "elements": [
+            {
+              "type": "filePicker",
+              "id": "out_cci",
+              "label": "Output image",
+              "description": "The .cci/.3ds to write.",
+              "extensions": [
+                ".cci",
+                ".3ds"
+              ]
+            },
+            {
+              "type": "note",
+              "text": "Each CIA content becomes one partition; the CBC layer is peeled off and the NCCH layer kept."
+            },
+            {
+              "type": "button",
+              "id": "run_cia_to_cci",
+              "label": "Convert",
+              "description": "Convert",
+              "action": "cia_to_cci",
+              "primary": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cci_to_cia",
+      "label": "CCI to CIA",
+      "description": "Turn a cartridge image into an installable .cia.",
+      "sections": [
+        {
+          "title": "Input",
+          "elements": [
+            {
+              "type": "filePicker",
+              "id": "cart",
+              "label": "Cartridge image",
+              "description": "The .3ds/.cci to repack.",
+              "extensions": [
+                ".3ds",
+                ".cci"
+              ],
+              "required": true
+            },
+            {
+              "type": "filePicker",
+              "id": "aes_keys_c2c",
+              "label": "aes_keys.txt",
+              "description": "Needs slot0x3DKeyX to wrap the new title key.",
+              "extensions": [
+                ".txt"
+              ],
+              "required": true
+            }
+          ]
+        },
+        {
+          "title": "Output",
+          "elements": [
+            {
+              "type": "filePicker",
+              "id": "out_cia",
+              "label": "Output .cia",
+              "description": "The installable package to write.",
+              "extensions": [
+                ".cia"
+              ]
+            },
+            {
+              "type": "note",
+              "text": "Every partition becomes one content. The update partition is kept unless you use the CLI's --strip-update."
+            },
+            {
+              "type": "button",
+              "id": "run_cci_to_cia",
+              "label": "Convert",
+              "description": "Convert",
+              "action": "cci_to_cia",
+              "primary": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "trim",
+      "label": "Trim",
+      "description": "Drop the trailing 0xFF padding a cartridge dump carries.",
+      "sections": [
+        {
+          "title": "Input",
+          "elements": [
+            {
+              "type": "filePicker",
+              "id": "cart_trim",
+              "label": "Cartridge image",
+              "description": "The .3ds/.cci to shrink to its last partition.",
+              "extensions": [
+                ".3ds",
+                ".cci"
+              ],
+              "required": true
+            }
+          ]
+        },
+        {
+          "title": "Output",
+          "elements": [
+            {
+              "type": "filePicker",
+              "id": "out_trimmed",
+              "label": "Trimmed image",
+              "description": "Where the trimmed copy is written.",
+              "extensions": [
+                ".3ds",
+                ".cci"
+              ]
+            },
+            {
+              "type": "note",
+              "text": "Trimming only removes padding past the last partition, so the image still boots. The CLI's `pad`/`untrim` restores it."
+            },
+            {
+              "type": "button",
+              "id": "run_trim",
+              "label": "Trim",
+              "description": "Trim",
+              "action": "trim",
+              "primary": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bundle_azahar",
+      "label": "Azahar bundle",
+      "description": "Pack a game, its update and its DLC into one file Azahar reads.",
+      "sections": [
+        {
+          "title": "Members",
+          "elements": [
+            {
+              "type": "filePicker",
+              "id": "base",
+              "label": "Base game",
+              "description": "The .cci/.cxi/.zcci/.zcxi the bundle is built around.",
+              "extensions": [
+                ".3ds",
+                ".cci",
+                ".cxi",
+                ".app",
+                ".zcci",
+                ".zcxi"
+              ],
+              "required": true
+            },
+            {
+              "type": "filePicker",
+              "id": "update",
+              "label": "Update .cia (optional)",
+              "description": "The update title, if you have it.",
+              "extensions": [
+                ".cia",
+                ".zcia"
+              ]
+            },
+            {
+              "type": "filePicker",
+              "id": "dlc",
+              "label": "DLC .cia (optional)",
+              "description": "The DLC title, if you have it.",
+              "extensions": [
+                ".cia",
+                ".zcia"
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Output",
+          "elements": [
+            {
+              "type": "filePicker",
+              "id": "out_bundle",
+              "label": "Bundle",
+              "description": "The .bcci (cart base) or .bcxi/.bcia to write.",
+              "extensions": [
+                ".bcci",
+                ".bcxi",
+                ".bcia"
+              ]
+            },
+            {
+              "type": "note",
+              "text": "The extension follows the base: .bcci for a cartridge, .bcxi/.bcia for an eShop base. Leave a member blank to skip it."
+            },
+            {
+              "type": "button",
+              "id": "run_bundle",
+              "label": "Bundle",
+              "description": "Bundle",
+              "action": "bundle_azahar",
+              "primary": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "extract",
+      "label": "Extract",
+      "description": "Unpack ExeFS and RomFS into an editable tree.",
+      "sections": [
+        {
+          "title": "Input",
+          "elements": [
+            {
+              "type": "filePicker",
+              "id": "cart_extract",
+              "label": "Decrypted image",
+              "description": "A decrypted .3ds/.cci/.cxi to take apart.",
+              "extensions": [
+                ".3ds",
+                ".cci",
+                ".cxi"
+              ],
+              "required": true
+            }
+          ]
+        },
+        {
+          "title": "Output",
+          "elements": [
+            {
+              "type": "folderPicker",
+              "id": "parts_dir",
+              "label": "Output folder",
+              "description": "Where header.bin, exheader.bin, exefs/ and romfs/ are written.",
+              "required": true
+            },
+            {
+              "type": "note",
+              "text": "Edit the tree, then use Rebuild to get a hash-correct image back \u2014 the chained hash buckets and IVFC levels are recomputed."
+            },
+            {
+              "type": "button",
+              "id": "run_extract",
+              "label": "Extract",
+              "description": "Extract",
+              "action": "extract",
+              "primary": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rebuild",
+      "label": "Rebuild",
+      "description": "Pack an extracted tree back into an image.",
+      "sections": [
+        {
+          "title": "Input",
+          "elements": [
+            {
+              "type": "folderPicker",
+              "id": "parts_in",
+              "label": "Extracted folder",
+              "description": "A directory written by Extract.",
+              "required": true
+            }
+          ]
+        },
+        {
+          "title": "Output",
+          "elements": [
+            {
+              "type": "filePicker",
+              "id": "out_rebuilt",
+              "label": "Rebuilt image",
+              "description": "The .cxi/.cci/.cia to write.",
+              "extensions": [
+                ".cxi",
+                ".cci",
+                ".3ds",
+                ".cia"
+              ]
+            },
+            {
+              "type": "note",
+              "text": "Every ExeFS file gets a fresh hash, and RomFS is rebuilt from scratch, so edited files boot instead of failing the hash check."
+            },
+            {
+              "type": "button",
+              "id": "run_rebuild",
+              "label": "Rebuild",
+              "description": "Rebuild",
+              "action": "rebuild",
+              "primary": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "info",
+      "label": "Inspect",
+      "description": "Describe an image without changing it.",
+      "sections": [
+        {
+          "title": "Input",
+          "elements": [
+            {
+              "type": "filePicker",
+              "id": "inspect",
+              "label": "Image",
+              "description": "Any .3ds, .cci, .cxi, .cia or bundle.",
+              "extensions": [
+                ".3ds",
+                ".cci",
+                ".cxi",
+                ".app",
+                ".cia",
+                ".bcci",
+                ".bcxi",
+                ".bcia"
+              ],
+              "required": true
+            }
+          ]
+        },
+        {
+          "title": "Report",
+          "elements": [
+            {
+              "type": "note",
+              "text": "Prints the NCSD/NCCH/CIA headers, SMDH titles and publisher, Title ID, Product Code, crypto method, seed status and the partition layout to the log."
+            },
+            {
+              "type": "button",
+              "id": "run_info",
+              "label": "Inspect",
+              "description": "Inspect",
+              "action": "info",
               "primary": true
             }
           ]
