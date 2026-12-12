@@ -57,3 +57,13 @@ test('every historical saturn-patcher release is still listed', () => {
     );
   }
 });
+
+test('pstools 1.0.0 is listed with the published checksum', () => {
+  const inserted = migrations
+    .map((file) => statements(readFileSync(MIGRATIONS_DIR + file, 'utf8')))
+    .join('\n')
+    .replace(/\s+/g, ' ');
+
+  assert.match(inserted, /'pstools',\s*'1\.0\.0'/);
+  assert.match(inserted, /3ce4ee3e8221c88f6b800fbc796fae888b16a1e1b363722c4c507d2931cc9b49/);
+});
