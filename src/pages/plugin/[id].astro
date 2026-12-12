@@ -13,6 +13,7 @@ import {
   orskinFileName,
 } from '../../lib/theme';
 import { renderMarkdown } from '../../lib/markdown';
+import { buildManifestPreview } from '../../lib/manifest-preview';
 import { compatibilityFor, detectOS, supportedLabel } from '../../lib/detectOS';
 import { formatReleaseDate, isNewerVersion } from '../../lib/version';
 import { trackView } from '../../lib/analytics';
@@ -85,20 +86,33 @@ const latestVersion = versions.reduce(
   versions[0]?.version ?? '',
 );
 
+// `plugins.version` is the listing's current release; the ledger is the
+// append-only truth. They agree unless a migration half-landed (0027 did on
+// production: the ledger row arrived, the listing row did not), so render the
+// newest release and say so, rather than showing a version its own history
+// contradicts.
+const currentVersion = latestVersion || plugin?.version || '';
+if (plugin && currentVersion && currentVersion !== plugin.version) {
+  console.warn(
+    `Plugin "${plugin.id}": listing row says ${plugin.version} but the release ledger says ${currentVersion}; rendering the ledger.`,
+  );
+}
+const currentRelease = versions.find((entry) => entry.version === currentVersion);
+
 const requestedVersion = Astro.url.searchParams.get('v')?.trim() ?? '';
 const selectedVersion =
   versions.find((entry) => entry.version === requestedVersion) ??
   versions.find((entry) => entry.version === latestVersion) ??
   versions[0];
 
-const cli = plugin ? `openrom-core --install-plugin ${plugin.id}` : '';
+const cli = plugin ? `openrom --install-plugin ${plugin.id}` : '';
 const published = Boolean(plugin?.sha256);
 
 // The primary download follows the version selector, so choosing v1.0.0 in the
 // hero and clicking "Download" fetches exactly what the hero says it will. The
 // version-history table's own "newest build" link stays unversioned (latest).
 const downloadHref = plugin
-  ? `/api/download/${plugin.id}?v=${encodeURIComponent(selectedVersion?.version ?? plugin.version)}`
+  ? `/api/download/${plugin.id}?v=${encodeURIComponent(selectedVersion?.version ?? currentVersion)}`
   : '';
 
 const theme = Boolean(plugin && isTheme(plugin.category));
@@ -128,27 +142,11 @@ const readmeHtml = plugin
   : '';
 
 const manifest = plugin
-  ? {
-      id: plugin.id,
-      name: plugin.name,
-      version: plugin.version,
-      minCoreVersion: plugin.minCoreVersion,
-      publisher: {
-        id: plugin.publisherId,
-        name: plugin.publisherName,
-        verified: plugin.publisherVerified,
-      },
-      category: plugin.category,
-      description: plugin.description,
-      // A theme's "routes" column holds its colour palette; label it honestly.
-      ...(isTheme(plugin.category)
-        ? { palette: plugin.routes }
-        : { routes: plugin.routes }),
-      platforms: plugin.platforms,
-      downloadUrl: plugin.downloadUrl,
-      sha256: plugin.sha256 || null,
-      icon: plugin.icon,
-    }
+  ? buildManifestPreview(plugin, {
+      version: currentVersion,
+      downloadUrl: currentRelease?.downloadUrl,
+      sha256: currentRelease?.sha256,
+    })
   : null;
 
 // Compatibility is decided from the request's User-Agent so the pill is correct
@@ -230,7 +228,7 @@ const body = dbError
                   class="rounded-md border border-zinc-800 bg-zinc-950/60 px-2 py-0.5 font-mono text-xs text-zinc-400"
                   data-selected-version
                 >
-                  v{selectedVersion?.version ?? plugin.version}
+                  v{selectedVersion?.version ?? currentVersion}
                 </span>
                 <span
                   data-latest-chip
@@ -268,7 +266,7 @@ const body = dbError
                         <option value={entry.version} selected={entry.version === selectedVersion?.version}>
                           v{entry.version}
                           {entry.version === latestVersion ? ' (Latest)' : ''}
-                          {entry.version === plugin.version && entry.version !== latestVersion
+                          {entry.version === currentVersion && entry.version !== latestVersion
                             ? ' (current)'
                             : ''}
                         </option>
@@ -410,7 +408,7 @@ const body = dbError
                 class="inline-flex h-11 items-center gap-2 rounded-lg border border-zinc-800 px-5 text-sm font-medium text-zinc-200 transition hover:border-zinc-700 hover:text-white"
               >
                 <Icon name="download" class="h-4 w-4" />
-                Download {theme ? '.orskin' : '.orplug'} v{selectedVersion?.version ?? plugin.version}
+                Download {theme ? '.orskin' : '.orplug'} v{selectedVersion?.version ?? currentVersion}
               </a>
             )}
 
