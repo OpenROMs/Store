@@ -64,8 +64,10 @@ def build(stage_dir: str, out_path: str) -> str:
             info.compress_type = zipfile.ZIP_DEFLATED
             # Preserve the executable bit so the binaries stay runnable after
             # extraction (zip stores the Unix mode in the external attributes).
-            mode = os.stat(full).st_mode
-            info.external_attr = (mode & 0o777) << 16
+            # Normalise to 0644/0755: the digest must depend on the content and
+            # the executable bit, not on the umask of whoever staged the files.
+            executable = os.stat(full).st_mode & 0o111
+            info.external_attr = (0o755 if executable else 0o644) << 16
             with open(full, "rb") as src, zf.open(info, "w") as dst:
                 for chunk in iter(lambda: src.read(1024 * 1024), b""):
                     dst.write(chunk)
