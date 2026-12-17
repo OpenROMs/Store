@@ -37,11 +37,21 @@
 --     half-patched copy removed;
 --   * an `--include` directory was honoured (`incsrc "defs.asm"` resolved).
 --
--- Published to SourceForge at:
+-- Upload target (SourceForge FRS), not yet uploaded: the build host cannot
+-- reach SourceForge — it drops SSH connections before key exchange — so the
+-- archive is built, unpacked and verified locally but the transfer is still
+-- pending. From a host SourceForge does not block:
+--
+--   printf -- '-mkdir /home/frs/project/openrom-plugins/m5dev/asar\n-mkdir /home/frs/project/openrom-plugins/m5dev/asar/1.91.0\n' \
+--     | sftp "$SF_USER@frs.sourceforge.net"
+--   rsync -av -e ssh asar-1.91.0.orplug \
+--     "$SF_USER@frs.sourceforge.net:/home/frs/project/openrom-plugins/m5dev/asar/1.91.0/"
+--
+-- Then confirm the URL answers 200 and serves 581,175 bytes with the SHA-256
+-- below before applying this migration; the storefront refuses a download
+-- whose digest does not match, so a missing file is a dead listing:
 --
 --   https://downloads.sourceforge.net/project/openrom-plugins/m5dev/asar/1.91.0/asar-1.91.0.orplug
---
--- 581,175 bytes, SHA-256 below.
 --
 -- `plugin_versions` is append-only: this file uses INSERT OR IGNORE, so
 -- re-running it is a no-op. The `plugins` upsert updates every column except

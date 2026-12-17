@@ -36,11 +36,21 @@
 --   * `auto` for `--format`, `--system` and `--mapping` is dropped as intended,
 --     and an explicit `--system nes` is passed through.
 --
--- Published to SourceForge at:
+-- Upload target (SourceForge FRS), not yet uploaded: the build host cannot
+-- reach SourceForge — it drops SSH connections before key exchange — so the
+-- archive is built, unpacked and verified locally but the transfer is still
+-- pending. From a host SourceForge does not block:
+--
+--   printf -- '-mkdir /home/frs/project/openrom-plugins/m5dev/legacypatch\n-mkdir /home/frs/project/openrom-plugins/m5dev/legacypatch/1.0.0\n' \
+--     | sftp "$SF_USER@frs.sourceforge.net"
+--   rsync -av -e ssh legacypatch-1.0.0.orplug \
+--     "$SF_USER@frs.sourceforge.net:/home/frs/project/openrom-plugins/m5dev/legacypatch/1.0.0/"
+--
+-- Then confirm the URL answers 200 and serves 52,062 bytes with the SHA-256
+-- below before applying this migration; the storefront refuses a download
+-- whose digest does not match, so a missing file is a dead listing:
 --
 --   https://downloads.sourceforge.net/project/openrom-plugins/m5dev/legacypatch/1.0.0/legacypatch-1.0.0.orplug
---
--- 52,062 bytes, SHA-256 below.
 --
 -- `plugin_versions` is append-only: this file uses INSERT OR IGNORE, so
 -- re-running it is a no-op. The `plugins` upsert updates every column except
