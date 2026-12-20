@@ -1,0 +1,25 @@
+name: sf-probe
+
+on:
+  pull_request:
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - name: TCP connect to frs.sourceforge.net:22
+        run: |
+          set +e
+          timeout 20 bash -c 'cat < /dev/null > /dev/tcp/frs.sourceforge.net/22'
+          echo "tcp_exit=$?"
+
+      - name: Read SSH banner
+        run: |
+          set +e
+          timeout 20 bash -c 'exec 3<>/dev/tcp/frs.sourceforge.net/22; dd bs=1 count=120 <&3 2>/dev/null' | xxd
+          echo "banner_exit=$?"
+
+      - name: SSH verbose handshake
+        run: |
+          set +e
+          timeout 25 ssh -vv -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o BatchMode=yes -o ConnectTimeout=15 nobody@frs.sourceforge.net true 2>&1 | tail -40
