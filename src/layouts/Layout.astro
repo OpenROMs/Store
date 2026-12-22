@@ -13,6 +13,8 @@ interface Props {
 
 const { title = SITE.name, description = SITE.description } = Astro.props;
 const fullTitle = title === SITE.name ? SITE.name : `${title} · ${SITE.name}`;
+const canonical = new URL(Astro.url.pathname, SITE.url).href;
+const ogImage = new URL('/images/romeo/romeo-banner.gif', SITE.url).href;
 
 // The session cookie is HttpOnly, so the signed-in state is resolved here on the
 // server and handed to the navbar as a prop. The custom avatar lives in D1 (it can
@@ -42,12 +44,19 @@ if (session) {
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
     <meta name="theme-color" content="#09090b" />
+    <meta property="og:site_name" content={SITE.name} />
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:type" content="website" />
-    <meta property="og:image" content="/images/romeo/romeo-banner.gif" />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
     <meta property="og:image:alt" content="OpenROM Retro Shop" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
     <link rel="icon" type="image/gif" href="/images/romeo/romeo-idle.gif" />
     <link rel="apple-touch-icon" href="/images/romeo-touch-icon.png" />
   </head>

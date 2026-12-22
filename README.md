@@ -3,7 +3,7 @@
 The extension marketplace for the **OpenROM** retro-gaming preservation toolchain.
 It is a full-stack [Astro](https://astro.build) application that renders on demand at
 the edge and reads its catalog live from a **Cloudflare D1** database. It deploys to
-Cloudflare Pages at **openrom-store.pages.dev**.
+Cloudflare Pages at **store.openrom.dpdns.org** (legacy fallback: **openrom-store.pages.dev**).
 
 > **This repository never stores plugin binaries.** Packaged `.orplug` bundles are
 > hosted on SourceForge (or a GitHub release) and referenced from the catalog by
@@ -150,7 +150,9 @@ hyphens. A slug that matches the owner's GitHub username (case-insensitively) is
 derived server-side and can never be supplied by the client.
 
 Register the callback URL on the GitHub OAuth app as
-`https://openrom-store.pages.dev/api/auth/callback` (and, for local development,
+`https://store.openrom.dpdns.org/api/auth/callback` (keep
+`https://openrom-store.pages.dev/api/auth/callback` registered until the custom
+domain is confirmed live; for local development use
 `http://localhost:4321/api/auth/callback`).
 
 ## Discord admin bot
@@ -163,7 +165,9 @@ there is no always-on process to host.
 **Setup.** Create a Discord application, then:
 
 1. Set **Interactions Endpoint URL** to
-   `https://openrom-store.pages.dev/api/discord/interactions`. Discord immediately
+   `https://store.openrom.dpdns.org/api/discord/interactions` (the legacy
+   `https://openrom-store.pages.dev/api/discord/interactions` can stay registered
+   during the DNS transition). Discord immediately
    sends a PING; the route answers with a PONG, which is how the URL is verified.
 2. Copy the **Public Key** into `DISCORD_PUBLIC_KEY` (64 hex characters).
 3. Set `DISCORD_OWNER_USER_ID` to the Discord user id allowed to run commands.

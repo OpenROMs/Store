@@ -30,14 +30,14 @@ const UPSTREAM_ORIGIN = 'https://downloads.sourceforge.net';
  * which would cache a corrupt image for 30 days. A non-browser token streams the
  * whole file.
  */
-const UPSTREAM_USER_AGENT = 'OpenROM-Storefront/1.0 (+https://openrom-store.pages.dev)';
+const UPSTREAM_USER_AGENT = 'OpenROM-Storefront/1.0 (+https://store.openrom.dpdns.org)';
 
 /** SourceForge projects the storefront may mirror. */
 const ALLOWED_PROJECTS = new Set(['openrom-skins', 'openrom-plugins']);
 const DEFAULT_PROJECT = 'openrom-skins';
 
 /** Hosts allowed to hotlink an asset. A bare hit (no referer) is also allowed. */
-const ALLOWED_REFERER_HOSTS = ['openrom-store.pages.dev'];
+const ALLOWED_REFERER_HOSTS = ['store.openrom.dpdns.org', 'openrom-store.pages.dev'];
 
 /**
  * One or more path segments. The character class excludes `/`, so a segment
@@ -100,7 +100,8 @@ function refererAllowed(referer: string | null, selfHostname: string): boolean {
     return false;
   }
   if (hostname === selfHostname || isLocalHost(hostname)) return true;
-  // Cloudflare preview deployments are `<hash>.openrom-store.pages.dev`.
+  // Cloudflare preview deployments are `<hash>.store.openrom.dpdns.org` or
+  // `<hash>.openrom-store.pages.dev` during the DNS transition.
   return ALLOWED_REFERER_HOSTS.some(
     (allowed) => hostname === allowed || hostname.endsWith(`.${allowed}`),
   );

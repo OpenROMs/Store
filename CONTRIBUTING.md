@@ -1,7 +1,7 @@
 # Contributing an Extension to the OpenROM Marketplace
 
 This repository holds the **storefront** behind the OpenROM Marketplace
-(`openrom-store.pages.dev`). Extension metadata lives in a Cloudflare D1 database,
+(`store.openrom.dpdns.org`, legacy `openrom-store.pages.dev`). Extension metadata lives in a Cloudflare D1 database,
 not in this repository, and there is no static publisher or manifest directory.
 
 **Binary `.orplug` bundles are never committed here.** They are uploaded to

@@ -11,7 +11,7 @@ export const OPENROM_REPO = 'M5Devs/OpenROM';
 export const OPENROM_REPO_URL = `https://github.com/${OPENROM_REPO}`;
 export const OPENROM_RELEASES_URL = `${OPENROM_REPO_URL}/releases/latest`;
 export const OPENROM_LATEST_RELEASE_API = `https://api.github.com/repos/${OPENROM_REPO}/releases/latest`;
-export const OPENROM_STORE_DOWNLOAD_BASE = 'https://openrom-store.pages.dev/dl';
+export const OPENROM_STORE_DOWNLOAD_BASE = 'https://store.openrom.dpdns.org/dl';
 
 export const DOWNLOAD_TARGETS = {
   flatpak: /^OpenROM-v.+\.flatpak$/,
@@ -53,7 +53,7 @@ export async function resolveDownload(
   const response = await fetchImpl(OPENROM_LATEST_RELEASE_API, {
     headers: {
       Accept: 'application/vnd.github+json',
-      'User-Agent': 'OpenROM-Store/1.0 (+https://openrom-store.pages.dev)',
+      'User-Agent': 'OpenROM-Store/1.0 (+https://store.openrom.dpdns.org)',
       'X-GitHub-Api-Version': '2022-11-28',
     },
   });

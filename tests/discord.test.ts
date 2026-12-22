@@ -55,7 +55,7 @@ function interactionRequest(
 ): Request {
   const body = overrides.body ?? JSON.stringify(payload);
   const signed = signBody(body, overrides.timestamp);
-  return new Request('https://openrom-store.pages.dev/api/discord/interactions', {
+  return new Request('https://store.openrom.dpdns.org/api/discord/interactions', {
     method: 'POST',
     headers: {
       'content-type': 'application/json',
@@ -310,7 +310,7 @@ test('rejects an unsafe action url and accepts https and relative paths', () => 
       ]) as never,
     );
 
-  assert.equal(withUrl('https://openrom-store.pages.dev/publish').ok, true);
+  assert.equal(withUrl('https://store.openrom.dpdns.org/publish').ok, true);
   assert.equal(withUrl('/publish').ok, true);
   assert.equal(withUrl('javascript:alert(1)').ok, false);
   assert.equal(withUrl('data:text/html,<script>').ok, false);
@@ -512,7 +512,7 @@ test('sendDiscordWebhook swallows a non-2xx response and a network failure', asy
 // --- The endpoint -----------------------------------------------------------
 
 test('rejects an unsigned request with 401', async () => {
-  const request = new Request('https://openrom-store.pages.dev/api/discord/interactions', {
+  const request = new Request('https://store.openrom.dpdns.org/api/discord/interactions', {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
     body: JSON.stringify({ type: 1 }),
@@ -529,7 +529,7 @@ test('rejects a request whose body was altered after signing', async () => {
   const { signature, timestamp } = signBody(original);
   const tampered = JSON.stringify({ type: 2, data: { name: 'stats' } });
 
-  const request = new Request('https://openrom-store.pages.dev/api/discord/interactions', {
+  const request = new Request('https://store.openrom.dpdns.org/api/discord/interactions', {
     method: 'POST',
     headers: {
       'content-type': 'application/json',

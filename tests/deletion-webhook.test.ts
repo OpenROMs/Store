@@ -109,7 +109,7 @@ async function fileRequest(options: CallOptions = {}): Promise<Response> {
   const { db } = deletionDb();
   const cookie = options.cookie === undefined ? await sessionCookie() : options.cookie;
   const request = new Request(
-    `https://openrom-store.pages.dev/api/publishers/${PUBLISHER_ID}/request-deletion`,
+    `https://store.openrom.dpdns.org/api/publishers/${PUBLISHER_ID}/request-deletion`,
     {
       method: 'POST',
       headers: {
@@ -216,7 +216,7 @@ test('an existing pending request is returned without re-alerting', async () => 
     const { db } = deletionDb({ pending: true });
     const cookie = await sessionCookie();
     const request = new Request(
-      `https://openrom-store.pages.dev/api/publishers/${PUBLISHER_ID}/request-deletion`,
+      `https://store.openrom.dpdns.org/api/publishers/${PUBLISHER_ID}/request-deletion`,
       {
         method: 'POST',
         headers: { 'content-type': 'application/json', cookie },

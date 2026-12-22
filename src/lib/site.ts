@@ -11,6 +11,8 @@ export const SITE = {
   tagline: 'Extensions for the OpenROM preservation toolchain',
   description:
     'Community-built extensions for OpenROM — conversion, verification, and patching tools for retro-gaming preservation.',
+  /** Canonical storefront origin. Mirrors `site` in astro.config.mjs. */
+  url: 'https://store.openrom.dpdns.org',
   github: 'https://github.com/OpenROMs/Store',
   discord: 'https://discord.gg/FYEjpcFYXc',
   /** In-store creator guide. Replaced the old external CONTRIBUTING.md link. */
@@ -18,9 +20,9 @@ export const SITE = {
   /** Dedicated desktop-app download page. */
   download: '/download',
   /** Official project website, built from OpenROMs/openroms.github.io. */
-  website: 'https://openroms.github.io/',
+  website: 'https://openrom.dpdns.org/',
   /** Documentation site, built from OpenROMs/docs. */
-  docs: 'https://openroms.github.io/Docs/',
+  docs: 'https://docs.openrom.dpdns.org/',
 } as const;
 
 /**

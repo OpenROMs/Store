@@ -8,7 +8,7 @@
  */
 
 /** The canonical origin. Mirrors `site` in astro.config.mjs. */
-export const SITE_ORIGIN = 'https://openrom-store.pages.dev';
+export const SITE_ORIGIN = 'https://store.openrom.dpdns.org';
 
 export interface SitemapEntry {
   loc: string;

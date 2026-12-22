@@ -13,7 +13,7 @@ export default defineConfig({
   // can only emit route patterns like `/plugin/[id]` — which are not real URLs.
   // `src/pages/sitemap.xml.ts` instead enumerates the live D1 catalog at request
   // time, which is the only place the real ids exist.
-  site: 'https://openrom-store.pages.dev',
+  site: 'https://store.openrom.dpdns.org',
   output: 'server',
   adapter: cloudflare({
     // Emulate the D1 binding from wrangler.toml during `astro dev`.

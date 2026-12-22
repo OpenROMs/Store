@@ -3,11 +3,17 @@ import assert from 'node:assert/strict';
 
 import { OPENROM, SITE } from '../src/lib/site.ts';
 
-const DL = 'https://openrom-store.pages.dev/dl/';
+const DL = 'https://store.openrom.dpdns.org/dl/';
 
 test('store links to the OpenROMs organization, not the old plugin-store repo', () => {
   assert.equal(SITE.github, 'https://github.com/OpenROMs/Store');
   assert.doesNotMatch(SITE.github, /M5Devs/);
+});
+
+test('canonical storefront and ecosystem links use the unified domain', () => {
+  assert.equal(SITE.url, 'https://store.openrom.dpdns.org');
+  assert.equal(SITE.website, 'https://openrom.dpdns.org/');
+  assert.equal(SITE.docs, 'https://docs.openrom.dpdns.org/');
 });
 
 test('OpenROM downloads use the Store dynamic redirects', () => {
