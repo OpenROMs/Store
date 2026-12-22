@@ -87,30 +87,83 @@ export async function getUserProfile(
 }
 
 /**
- * Insert the account, or refresh its mutable fields if it already exists. A user
- * who has customized their profile keeps their own `name`/`avatar_url`.
+ * Update an existing row without naming `profile_customized` in SQL.
+ *
+ * The column is added by migration 0004, but a deployment can lag behind the
+ * code. Reading it from the `SELECT *` row keeps login working on the older
+ * schema, where the property is simply absent.
  */
-export async function upsertUser(db: D1Database, profile: GitHubProfile): Promise<UserRow> {
-  const githubId = String(profile.id);
+async function updateExistingUser(
+  db: D1Database,
+  githubId: string,
+  profile: GitHubProfile,
+  customized: boolean,
+): Promise<UserRow> {
   const row = await db
     .prepare(
-      `INSERT INTO users (github_id, github_username, name, avatar_url)
-       VALUES (?, ?, ?, ?)
-       ON CONFLICT (github_id) DO UPDATE SET
-         github_username = excluded.github_username,
-         name            = CASE WHEN users.profile_customized = 1
-                                THEN users.name ELSE excluded.name END,
-         avatar_url      = CASE WHEN users.profile_customized = 1
-                                THEN users.avatar_url ELSE excluded.avatar_url END
-       RETURNING *`,
+      `UPDATE users
+          SET github_username = ?1,
+              name            = CASE WHEN ?2 = 1 THEN name ELSE ?3 END,
+              avatar_url      = CASE WHEN ?2 = 1 THEN avatar_url ELSE ?4 END
+        WHERE github_id = ?5
+        RETURNING *`,
     )
-    .bind(githubId, profile.login, profile.name ?? null, profile.avatar_url ?? null)
+    .bind(
+      profile.login,
+      customized ? 1 : 0,
+      profile.name ?? null,
+      profile.avatar_url ?? null,
+      githubId,
+    )
     .first<UserRow>();
 
   if (!row) {
     throw new Error('Failed to persist GitHub user record.');
   }
   return row;
+}
+
+/**
+ * Insert the account, or refresh its mutable fields if it already exists. A user
+ * who has customized their profile keeps their own `name`/`avatar_url`.
+ */
+export async function upsertUser(db: D1Database, profile: GitHubProfile): Promise<UserRow> {
+  const githubId = String(profile.id);
+  const existing = await db
+    .prepare('SELECT * FROM users WHERE github_id = ?')
+    .bind(githubId)
+    .first<UserRow>();
+
+  if (existing) {
+    return updateExistingUser(db, githubId, profile, Boolean(existing.profile_customized));
+  }
+
+  try {
+    const inserted = await db
+      .prepare(
+        `INSERT INTO users (github_id, github_username, name, avatar_url)
+         VALUES (?, ?, ?, ?)
+         RETURNING *`,
+      )
+      .bind(githubId, profile.login, profile.name ?? null, profile.avatar_url ?? null)
+      .first<UserRow>();
+
+    if (inserted) {
+      return inserted;
+    }
+  } catch (error) {
+    // A concurrent login may have inserted the row between SELECT and INSERT.
+    const raced = await db
+      .prepare('SELECT * FROM users WHERE github_id = ?')
+      .bind(githubId)
+      .first<UserRow>();
+    if (raced) {
+      return updateExistingUser(db, githubId, profile, Boolean(raced.profile_customized));
+    }
+    throw error;
+  }
+
+  throw new Error('Failed to persist GitHub user record.');
 }
 
 /**
