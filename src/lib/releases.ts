@@ -15,12 +15,18 @@ export const OPENROM_STORE_DOWNLOAD_BASE = 'https://store.openrom.dpdns.org/dl';
 
 export const DOWNLOAD_TARGETS = {
   flatpak: /^OpenROM-v.+\.flatpak$/,
+  'windows-msix': /^OpenROM-v.+-x64\.msix$/,
   'windows-portable': /^OpenROM-v.+_Windows_Portable\.zip$/,
   'windows-setup': /^OpenROM-v.+-Setup\.exe$/,
   'linux-appimage': /^OpenROM-v.+_Linux_x86_64\.AppImage$/,
   'linux-appimage-arm64': /^OpenROM-v.+_Linux_arm64\.AppImage$/,
   'macos-arm64': /^OpenROM-v.+_macOS_arm64\.dmg$/,
   'macos-x86_64': /^OpenROM-v.+_macOS_x86_64\.dmg$/,
+  'windows-core': /^OpenROM-Core-v.+_Windows_x86_64\.zip$/,
+  'linux-core': /^OpenROM-Core-v.+_Linux_x86_64\.zip$/,
+  'linux-core-arm64': /^OpenROM-Core-v.+_Linux_arm64\.zip$/,
+  'macos-core-arm64': /^OpenROM-Core-v.+_macOS_arm64\.zip$/,
+  'macos-core-x86_64': /^OpenROM-Core-v.+_macOS_x86_64\.zip$/,
 } as const;
 
 export type DownloadTarget = keyof typeof DOWNLOAD_TARGETS;

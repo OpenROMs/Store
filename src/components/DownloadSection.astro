@@ -16,6 +16,12 @@ const platformCards = [
     icon: 'download',
   },
   {
+    label: 'Windows',
+    detail: 'Microsoft Store MSIX',
+    href: OPENROM.downloads.windowsMsix,
+    icon: 'monitor',
+  },
+  {
     label: 'Linux',
     detail: 'AppImage · x86_64',
     href: OPENROM.downloads.linuxAppImage,
@@ -38,6 +44,34 @@ const platformCards = [
     detail: 'DMG · Intel',
     href: OPENROM.downloads.macosX64,
     icon: 'apple',
+  },
+] as const;
+
+const cliCards = [
+  {
+    label: 'Windows',
+    detail: 'Core CLI · x86_64',
+    href: OPENROM.downloads.windowsCore,
+  },
+  {
+    label: 'Linux',
+    detail: 'Core CLI · x86_64',
+    href: OPENROM.downloads.linuxCore,
+  },
+  {
+    label: 'Linux',
+    detail: 'Core CLI · arm64',
+    href: OPENROM.downloads.linuxCoreArm64,
+  },
+  {
+    label: 'macOS',
+    detail: 'Core CLI · Apple Silicon',
+    href: OPENROM.downloads.macosCoreArm64,
+  },
+  {
+    label: 'macOS',
+    detail: 'Core CLI · Intel',
+    href: OPENROM.downloads.macosCoreX64,
   },
 ] as const;
 
@@ -164,9 +198,47 @@ const steps = [
           </button>
         </div>
         <p class="mt-2 text-xs leading-relaxed text-zinc-500">
-          The bundle embeds Flathub as its runtime repo, so the matching runtime installs
-          automatically.
+          The bundle pulls the matching
+          <code class="font-mono text-zinc-400">org.kde.Platform</code> runtime automatically.
         </p>
+      </div>
+    </div>
+
+    <div class="mt-12">
+      <div class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div class="min-w-0">
+          <h2 class="text-2xl font-bold tracking-tight text-white">Headless Core CLI</h2>
+          <p class="mt-2 text-sm leading-relaxed text-zinc-400">
+            The same C++17 engine without the desktop shell, for servers, NAS boxes, CI and
+            scripts. Every archive contains the <code class="font-mono text-zinc-300">openrom</code>
+            binary.
+          </p>
+        </div>
+      </div>
+
+      <div class="mt-6 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+        {
+          cliCards.map((card) => (
+            <a
+              href={card.href}
+              class="group grid min-w-0 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-4 rounded-2xl border border-zinc-800 bg-zinc-900/30 p-4 transition hover:border-cyan-500/40 hover:bg-zinc-900/60 sm:p-5"
+            >
+              <span class="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-zinc-900 text-zinc-400 transition group-hover:text-cyan-300">
+                <Icon name="terminal" class="h-5 w-5" />
+              </span>
+              <span class="min-w-0">
+                <span class="block truncate text-sm font-semibold text-zinc-100">{card.label}</span>
+                <span class="mt-0.5 block truncate text-xs text-zinc-500" title={card.detail}>
+                  {card.detail}
+                </span>
+              </span>
+              <Icon
+                name="external-link"
+                class="h-4 w-4 shrink-0 text-zinc-600 transition group-hover:text-cyan-300"
+              />
+            </a>
+          ))
+        }
       </div>
     </div>
 
@@ -175,8 +247,8 @@ const steps = [
         <div class="min-w-0">
           <h2 class="text-2xl font-bold tracking-tight text-white">Other platforms</h2>
           <p class="mt-2 text-sm leading-relaxed text-zinc-400">
-            Native builds for Windows and macOS, plus AppImage bundles for Linux. Windows users can
-            also install with Winget.
+            Native builds for Windows and macOS, plus AppImage bundles and an unsigned MSIX
+            package for Windows. Windows users can also install with Winget.
           </p>
         </div>
         <a
