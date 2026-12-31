@@ -41,6 +41,30 @@ const release: GitHubRelease = {
       name: 'OpenROM-v4.1.1_macOS_x86_64.dmg',
       browser_download_url: 'https://example.test/OpenROM-v4.1.1_macOS_x86_64.dmg',
     },
+    {
+      name: 'OpenROM-v4.1.1-x64.msix',
+      browser_download_url: 'https://example.test/OpenROM-v4.1.1-x64.msix',
+    },
+    {
+      name: 'OpenROM-Core-v4.1.1_Windows_x86_64.zip',
+      browser_download_url: 'https://example.test/OpenROM-Core-v4.1.1_Windows_x86_64.zip',
+    },
+    {
+      name: 'OpenROM-Core-v4.1.1_Linux_x86_64.zip',
+      browser_download_url: 'https://example.test/OpenROM-Core-v4.1.1_Linux_x86_64.zip',
+    },
+    {
+      name: 'OpenROM-Core-v4.1.1_Linux_arm64.zip',
+      browser_download_url: 'https://example.test/OpenROM-Core-v4.1.1_Linux_arm64.zip',
+    },
+    {
+      name: 'OpenROM-Core-v4.1.1_macOS_arm64.zip',
+      browser_download_url: 'https://example.test/OpenROM-Core-v4.1.1_macOS_arm64.zip',
+    },
+    {
+      name: 'OpenROM-Core-v4.1.1_macOS_x86_64.zip',
+      browser_download_url: 'https://example.test/OpenROM-Core-v4.1.1_macOS_x86_64.zip',
+    },
   ],
 };
 
@@ -76,6 +100,27 @@ test('finds the matching versioned asset', () => {
   assert.equal(
     findAsset(release, 'macos-x86_64'),
     'https://example.test/OpenROM-v4.1.1_macOS_x86_64.dmg',
+  );
+  assert.equal(findAsset(release, 'windows-msix'), 'https://example.test/OpenROM-v4.1.1-x64.msix');
+  assert.equal(
+    findAsset(release, 'windows-core'),
+    'https://example.test/OpenROM-Core-v4.1.1_Windows_x86_64.zip',
+  );
+  assert.equal(
+    findAsset(release, 'linux-core'),
+    'https://example.test/OpenROM-Core-v4.1.1_Linux_x86_64.zip',
+  );
+  assert.equal(
+    findAsset(release, 'linux-core-arm64'),
+    'https://example.test/OpenROM-Core-v4.1.1_Linux_arm64.zip',
+  );
+  assert.equal(
+    findAsset(release, 'macos-core-arm64'),
+    'https://example.test/OpenROM-Core-v4.1.1_macOS_arm64.zip',
+  );
+  assert.equal(
+    findAsset(release, 'macos-core-x86_64'),
+    'https://example.test/OpenROM-Core-v4.1.1_macOS_x86_64.zip',
   );
   assert.equal(findAsset({ assets: [] }, 'flatpak'), null);
 });

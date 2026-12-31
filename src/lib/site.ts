@@ -37,12 +37,18 @@ export const OPENROM = {
   releases: OPENROM_RELEASES_URL,
   downloads: {
     flatpak: `${OPENROM_DL}/flatpak`,
+    windowsMsix: `${OPENROM_DL}/windows-msix`,
     windowsPortable: `${OPENROM_DL}/windows-portable`,
     windowsSetup: `${OPENROM_DL}/windows-setup`,
     linuxAppImage: `${OPENROM_DL}/linux-appimage`,
     linuxAppImageArm64: `${OPENROM_DL}/linux-appimage-arm64`,
     macosArm64: `${OPENROM_DL}/macos-arm64`,
     macosX64: `${OPENROM_DL}/macos-x86_64`,
+    windowsCore: `${OPENROM_DL}/windows-core`,
+    linuxCore: `${OPENROM_DL}/linux-core`,
+    linuxCoreArm64: `${OPENROM_DL}/linux-core-arm64`,
+    macosCoreArm64: `${OPENROM_DL}/macos-core-arm64`,
+    macosCoreX64: `${OPENROM_DL}/macos-core-x86_64`,
   },
   brew: {
     tap: 'brew tap OpenROMs/tap',

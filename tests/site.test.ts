@@ -22,10 +22,16 @@ test('OpenROM downloads use the Store dynamic redirects', () => {
   assert.equal(OPENROM.downloads.flatpak, `${DL}flatpak`);
   assert.equal(OPENROM.downloads.windowsPortable, `${DL}windows-portable`);
   assert.equal(OPENROM.downloads.windowsSetup, `${DL}windows-setup`);
+  assert.equal(OPENROM.downloads.windowsMsix, `${DL}windows-msix`);
   assert.equal(OPENROM.downloads.linuxAppImage, `${DL}linux-appimage`);
   assert.equal(OPENROM.downloads.linuxAppImageArm64, `${DL}linux-appimage-arm64`);
   assert.equal(OPENROM.downloads.macosArm64, `${DL}macos-arm64`);
   assert.equal(OPENROM.downloads.macosX64, `${DL}macos-x86_64`);
+  assert.equal(OPENROM.downloads.windowsCore, `${DL}windows-core`);
+  assert.equal(OPENROM.downloads.linuxCore, `${DL}linux-core`);
+  assert.equal(OPENROM.downloads.linuxCoreArm64, `${DL}linux-core-arm64`);
+  assert.equal(OPENROM.downloads.macosCoreArm64, `${DL}macos-core-arm64`);
+  assert.equal(OPENROM.downloads.macosCoreX64, `${DL}macos-core-x86_64`);
 });
 
 test('install commands are copy-ready', () => {
