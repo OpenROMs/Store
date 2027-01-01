@@ -118,6 +118,32 @@ const downloadHref = plugin
 const theme = Boolean(plugin && isTheme(plugin.category));
 const palette = theme ? themePalette(plugin!.routes) : [];
 const swatches = theme ? themeSwatches(plugin!.routes) : [];
+const pluginUrl = plugin
+  ? new URL(`/plugin/${encodeURIComponent(plugin.id)}`, SITE.url).href
+  : '';
+const pluginJsonLd = plugin
+  ? {
+      '@context': 'https://schema.org',
+      '@type': 'SoftwareApplication',
+      name: plugin.name,
+      description: plugin.description,
+      url: pluginUrl,
+      downloadUrl: new URL(downloadHref, SITE.url).href,
+      softwareVersion: currentVersion,
+      applicationCategory: theme ? 'DesignApplication' : 'UtilitiesApplication',
+      operatingSystem: plugin.platforms.join(', '),
+      keywords: [plugin.category, ...plugin.platforms, 'OpenROM', 'plugin'].join(', '),
+      publisher: {
+        '@type': 'Organization',
+        name: plugin.publisherName,
+      },
+      offers: {
+        '@type': 'Offer',
+        price: '0',
+        priceCurrency: 'USD',
+      },
+    }
+  : undefined;
 
 // Screenshots are remote URLs stored on the listing row (`screenshots_json`,
 // served from SourceForge alongside the bundle). Nothing is bundled with the
@@ -166,7 +192,7 @@ const body = dbError
   : `No plugin exists with the id “${id}”. It may have been renamed, or the link that brought you here may be out of date.`;
 ---
 
-<Layout title={plugin?.name ?? heading} description={plugin?.description ?? body}>
+<Layout title={plugin?.name ?? heading} description={plugin?.description ?? body} jsonLd={pluginJsonLd}>
   {
     !plugin ? (
       <main class="relative mx-auto flex max-w-2xl flex-col items-center px-4 py-24 text-center sm:px-6 lg:px-8">

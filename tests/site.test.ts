@@ -35,7 +35,8 @@ test('OpenROM downloads use the Store dynamic redirects', () => {
 });
 
 test('install commands are copy-ready', () => {
-  assert.equal(SITE.download, '/download');
+  assert.equal(SITE.download, 'https://openrom.dpdns.org/download');
+  assert.equal(SITE.microsoftStore, 'https://apps.microsoft.com/detail/9MTFN564P8J3');
   assert.equal(
     OPENROM.flatpakInstall,
     `curl -L -o OpenROM.flatpak ${DL}flatpak && flatpak install --user OpenROM.flatpak`,

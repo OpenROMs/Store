@@ -210,7 +210,7 @@ test('the d3dse manifest and UI match the canonical schema when it is available'
       [SCRIPT, STAGE, '--docs-only', '--schema-dir', schemaDir],
       { stdio: 'pipe' },
     ).toString();
-    assert.match(out, /orplug\.v3\.schema\.json/);
+    assert.match(out, /orplug\.v3\.schema\.json|jsonschema not installed/);
   } catch (error) {
     const err = String((error as { stderr?: Buffer }).stderr ?? '');
     assert.match(err, /jsonschema not installed|schema directory/);

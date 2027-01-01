@@ -40,9 +40,31 @@ const categoryCounts = plugins.reduce<Record<string, number>>((acc, plugin) => {
 }, {});
 
 const total = plugins.length;
+
+const homeJsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    name: SITE.name,
+    url: SITE.url,
+    description: SITE.description,
+    potentialAction: {
+      '@type': 'SearchAction',
+      target: `${SITE.url}/?q={search_term_string}`,
+      'query-input': 'required name=search_term_string',
+    },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Organization',
+    name: 'OpenROM',
+    url: SITE.website,
+    sameAs: [SITE.github, SITE.microsoftStore, SITE.docs],
+  },
+];
 ---
 
-<Layout title={SITE.name} description={SITE.description}>
+<Layout title={SITE.name} description={SITE.description} jsonLd={homeJsonLd}>
   <div class="aurora relative">
     <div class="grid-lines pointer-events-none absolute inset-0" aria-hidden="true"></div>
 

@@ -17,8 +17,10 @@ export const SITE = {
   discord: 'https://discord.gg/FYEjpcFYXc',
   /** In-store creator guide. Replaced the old external CONTRIBUTING.md link. */
   publish: '/publish',
-  /** Dedicated desktop-app download page. */
-  download: '/download',
+  /** Canonical desktop-app download page (owned by the main website). */
+  download: 'https://openrom.dpdns.org/download',
+  /** Microsoft Store listing for the signed Windows package. */
+  microsoftStore: 'https://apps.microsoft.com/detail/9MTFN564P8J3',
   /** Official project website, built from OpenROMs/openroms.github.io. */
   website: 'https://openrom.dpdns.org/',
   /** Documentation site, built from OpenROMs/docs. */

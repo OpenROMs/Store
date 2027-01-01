@@ -9,9 +9,10 @@ import { getUserProfile, type UserProfile } from '../lib/users';
 interface Props {
   title?: string;
   description?: string;
+  jsonLd?: Record<string, unknown> | Record<string, unknown>[];
 }
 
-const { title = SITE.name, description = SITE.description } = Astro.props;
+const { title = SITE.name, description = SITE.description, jsonLd } = Astro.props;
 const fullTitle = title === SITE.name ? SITE.name : `${title} · ${SITE.name}`;
 const canonical = new URL(Astro.url.pathname, SITE.url).href;
 const ogImage = new URL('/images/romeo/romeo-banner.gif', SITE.url).href;
@@ -59,6 +60,12 @@ if (session) {
     <meta name="twitter:image" content={ogImage} />
     <link rel="icon" type="image/gif" href="/images/romeo/romeo-idle.gif" />
     <link rel="apple-touch-icon" href="/images/romeo-touch-icon.png" />
+    {jsonLd && (
+      <script
+        type="application/ld+json"
+        set:html={JSON.stringify(jsonLd).replace(/</g, '\\u003c')}
+      />
+    )}
   </head>
   <body class="min-h-screen bg-zinc-950 text-zinc-200 antialiased">
     <Navbar user={user} />
@@ -73,6 +80,7 @@ if (session) {
         </p>
         <div class="flex items-center gap-5">
           <a class="transition hover:text-cyan-400" href={SITE.website}>Home</a>
+          <a class="transition hover:text-cyan-400" href={SITE.microsoftStore}>Microsoft Store</a>
           <a class="transition hover:text-cyan-400" href={SITE.docs}>Docs</a>
           <a class="transition hover:text-cyan-400" href={SITE.github}>GitHub</a>
           <a class="transition hover:text-cyan-400" href={SITE.discord}>Discord</a>
