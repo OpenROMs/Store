@@ -7,6 +7,7 @@ import { robotsTagForHost } from './lib/seo';
  */
 export const onRequest = defineMiddleware(async (context, next) => {
   const response = await next();
+  if (response.headers.has('X-Robots-Tag')) return response;
   const tag = robotsTagForHost(context.request.headers.get('host'));
   if (!tag) return response;
 
